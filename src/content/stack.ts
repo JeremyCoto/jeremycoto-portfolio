@@ -125,28 +125,12 @@ export const TECH_STACK: StackItem[] = [
 
 export const TOOLS: StackItem[] = [
   {
-    name: "Claude Code",
-    logo: "/logos/claude-code.webp",
-    monochrome: false,
-    role: "AI Coding Agent",
-    description:
-      "Anthropic's agentic coding tool. It works directly in the terminal and in the project: it reads the codebase, plans changes, edits files and runs commands, always with my review and approval. It is my main development partner, and it lets me move from an idea to a working, tested feature much faster.",
-    points: [
-      "Planning a feature before writing code: requirements, architecture and edge cases.",
-      "Writing and refactoring code across many files while following the project's own conventions.",
-      "Running type checks, linters and tests, then fixing what fails.",
-      "Independent code reviews to catch bugs and security issues before they ship.",
-      "Connecting external tools through MCP servers, such as browsers, databases and docs.",
-    ],
-    href: "https://www.claude.com/product/claude-code",
-  },
-  {
     name: "Codex",
     logo: "/logos/codex.svg",
     monochrome: false,
     role: "AI Coding Agent",
     description:
-      "OpenAI's coding agent. It works in the terminal, in the editor and in the cloud, where it can take on several tasks in parallel inside isolated environments and return the finished changes for review. I use it alongside Claude Code as a second agent: delegating well-defined tasks and getting a different perspective on the same code.",
+      "OpenAI's coding agent. It works in the terminal, in the editor and in the cloud, where it can take on several tasks in parallel inside isolated environments and return the finished changes for review. I use it to delegate well-defined tasks and get a different perspective on the same code.",
     points: [
       "Delegating well-defined tasks – a bug fix, a small feature, a refactor – that run in the background.",
       "Working on several tasks in parallel while I focus on the main feature.",
@@ -191,7 +175,7 @@ export const TOOLS: StackItem[] = [
     monochrome: false,
     role: "Terminal",
     description:
-      "A modern terminal with AI built in. Every command and its output are grouped into blocks that can be searched, copied and shared, and the input works like a real text editor. It is where I run the development server, tests, builds and deployments, and where AI agents like Claude Code and Codex do their work.",
+      "A modern terminal with AI built in. Every command and its output are grouped into blocks that can be searched, copied and shared, and the input works like a real text editor. It is where I run the development server, tests, builds and deployments, and where AI agents like Codex do their work.",
     points: [
       "Running dev servers, tests, builds and deployments from one window with tabs and split panes.",
       "Blocks that make it easy to find, copy or share the output of a single command.",
@@ -352,46 +336,39 @@ const DETAILS: Record<string, StackDetails> = {
     related: ["next-js", "react", "drizzle-orm"],
     docs: "https://www.typescriptlang.org/docs/",
   },
-  "claude-code": {
-    category: "AI Coding Agent",
-    workflow: "My main development partner, from planning a feature to reviewing it.",
-    services: ["mvp-development", "saas-products", "scalability"],
-    related: ["codex", "warp", "github"],
-    docs: "https://code.claude.com/docs/en/overview",
-  },
   codex: {
     category: "AI Coding Agent",
-    workflow: "A second agent for well-defined tasks that run in parallel.",
+    workflow: "An agent for well-defined tasks that run in parallel.",
     services: ["saas-products", "scalability"],
-    related: ["claude-code", "github"],
+    related: ["github"],
     docs: "https://github.com/openai/codex",
   },
   "wispr-flow": {
     category: "Voice Dictation",
     workflow: "The fastest way to turn ideas and instructions into text.",
     services: [],
-    related: ["claude-code", "codex"],
+    related: ["codex"],
     docs: "https://docs.wisprflow.ai/",
   },
   github: {
     category: "Code Hosting",
     workflow: "Where code is versioned, reviewed and connected to deployments.",
     services: ["websites", "saas-products", "scalability"],
-    related: ["claude-code", "codex"],
+    related: ["codex"],
     docs: "https://docs.github.com/",
   },
   warp: {
     category: "Terminal",
     workflow: "Where commands, servers, tests and AI agents run.",
     services: [],
-    related: ["claude-code", "codex"],
+    related: ["codex"],
     docs: "https://docs.warp.dev/",
   },
   cursor: {
     category: "AI Code Editor",
     workflow: "Hands-on editing with AI assistance right next to the code.",
     services: [],
-    related: ["visual-studio-code", "claude-code"],
+    related: ["visual-studio-code", "codex"],
     docs: "https://cursor.com/docs",
   },
   "visual-studio-code": {

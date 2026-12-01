@@ -61,7 +61,7 @@ Fotos: ver `research/gear/SOURCES.md`. Enlaces (20 de producto y apps + 15 de do
 
 ## Ajustes posteriores (Stack, Gear y galería)
 
-- **Stack → Logo Orbit** (`src/components/ui/logo-orbit.tsx`, adaptado de xevrion lab): sustituye al carrusel. Órbita interior con las 6 tecnologías y exterior con 9 herramientas (Supabase no se repite). Logos oficiales: silueta monocroma en reposo y color de marca al señalar. Cada logo enlaza a su detalle; se frena al pasar el ratón; foco de teclado con etiqueta; sin animación con movimiento reducido y pausa fuera de pantalla. Adaptaciones: `cn` del proyecto (no hace falta el paquete `cn`), sombras del tema, `href` por elemento, `tilt` configurable (escritorio 2:1 con 0,42; móvil cuadrado con 0,78 y radios 0,66/0,9 para no tapar el texto). Debajo siguen Stack y Tools sin cambios. Se eliminó `stack-carousel.tsx`.
+- **Stack → Logo Orbit** (`src/components/ui/logo-orbit.tsx`, adaptado de xevrion lab): sustituye al carrusel. Órbita interior con las 6 tecnologías y exterior con 8 herramientas (Supabase no se repite). Logos oficiales: silueta monocroma en reposo y color de marca al señalar. Cada logo enlaza a su detalle; se frena al pasar el ratón; foco de teclado con etiqueta; sin animación con movimiento reducido y pausa fuera de pantalla. Adaptaciones: `cn` del proyecto (no hace falta el paquete `cn`), sombras del tema, `href` por elemento, `tilt` configurable (escritorio 2:1 con 0,42; móvil cuadrado con 0,78 y radios 0,66/0,9 para no tapar el texto). Debajo siguen Stack y Tools sin cambios. Se eliminó `stack-carousel.tsx`.
 - **Gear:** fotos más pequeñas (3 columnas en laptop, tarjetas de ~231 × 173 px; filas con foto de 96 px en móvil) y frase ampliada bajo el título (`GEAR_DESCRIPTION`).
 - **Galería:** en escritorio las 5 fotos se ven completas (ancho `min(18rem, (100vw − 12rem) / 5)`); móvil sigue con carrusel. El atardecer pasó al cuarto lugar y la foto del auto al quinto.
 - Verificación: 26 Vitest, build, interacciones 46/46 (dos corridas seguidas).
@@ -69,7 +69,7 @@ Fotos: ver `research/gear/SOURCES.md`. Enlaces (20 de producto y apps + 15 de do
 ## Redes y Apps
 
 - Redes (home y About): Instagram, X, GitHub y LinkedIn. **YouTube eliminado** de datos, iconos y páginas (Jeremy no tiene canal). X y LinkedIn siguen sin enlace ("Coming soon") hasta tener sus URL.
-- Gear → Apps: **Cursor** añadido después de Claude (logo oficial, https://cursor.com/ verificado).
+- Gear → Apps: **Cursor** añadido (logo oficial, https://cursor.com/ verificado).
 - Verificación: 26 Vitest, build, interacciones 49/49 (incluye que ninguna página mencione YouTube).
 
 ## Cierre animado, About con scroll, X y deploy (2026-11-10)

@@ -53,7 +53,7 @@ Capturas de la referencia: `research/shots/ref/{desktop,tablet,mobile}_*.png` (1
 - Nombre: Jeremy Coto · 23 años · Costa Rica · "AI Software Developer" · independiente desde 2023 · ~3 años de experiencia.
 - Descripción (About), experiencia, especialidades (Websites, Automation Systems, AI Integrations, SaaS Products, MVP Development, Scalability).
 - Proceso: 8 fases con entregables + 4 principios. FAQ: 8 preguntas.
-- Stack (6): Next.js, React, Tailwind CSS, Drizzle ORM, Supabase, TypeScript. Herramientas (10): Claude Code, Codex, Wispr Flow, GitHub, Warp, Cursor, Supabase (panel), VS Code, Linear, Notion.
+- Stack (6): Next.js, React, Tailwind CSS, Drizzle ORM, Supabase, TypeScript. Herramientas (9): Codex, Wispr Flow, GitHub, Warp, Cursor, Supabase (panel), VS Code, Linear, Notion.
 - Contacto: jeremycoto2003@gmail.com, Instagram @pssjeremy. Idiomas: inglés y español; trabajo remoto.
 - **No hay** en su sitio: proyectos terminados, blog, YouTube, X, LinkedIn, newsletter, marcas colaboradoras ni equipo físico. GitHub se quitó del sitio a propósito en sesiones anteriores.
 
@@ -103,7 +103,7 @@ Los pies de foto describen solo lo que se ve (sin nombrar ciudades). Todas las f
 | Inglés y español, trabajo remoto | `/faq` |
 | Correo, Instagram @pssjeremy, asunto "Project inquiry" | Todas las páginas / `/faq` |
 | Proceso (8 fases), principios, "What I Build", FAQ | `/process`, `/faq` |
-| Stack (6) y herramientas (10) con sus textos | `/stack`, `/tools` |
+| Stack (6) y herramientas (9) con sus textos | `/stack`, `/tools` |
 | GitHub `JeremyCoto` | No está en el sitio actual; se verificó con `api.github.com/users/JeremyCoto` (existe). Añadido a pedido del usuario ("usa todos los iconos con mi información") |
 
 No se usaron proyectos, clientes, empresas ni estadísticas: el sitio actual no tiene ninguno.

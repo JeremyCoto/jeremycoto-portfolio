@@ -36,16 +36,7 @@ describe("gear", () => {
       "SIHOO M18 Ergonomic Chair",
     ]);
     expect(names("home")).toEqual(["Amazon Fire TV Stick", "PlayStation 5"]);
-    expect(names("apps")).toEqual([
-      "OpenAI Codex",
-      "Claude",
-      "Cursor",
-      "Wispr Flow",
-      "Notion",
-      "Linear",
-      "Supabase",
-      "Spotify",
-    ]);
+    expect(names("apps")).toEqual(["OpenAI Codex", "Cursor", "Wispr Flow", "Notion", "Linear", "Supabase", "Spotify"]);
   });
 
   it("keeps the exact MacBook Air configuration", () => {

@@ -230,12 +230,6 @@ export const GEAR_CATEGORIES: GearCategory[] = [
         href: "https://openai.com/codex/",
       },
       {
-        name: "Claude",
-        description: "AI assistance for development, reasoning and working through complex tasks.",
-        logo: "/logos/claude-code.webp",
-        href: "https://claude.ai/",
-      },
-      {
         name: "Cursor",
         description: "An AI code editor for hands-on development, with AI assistance right next to the code.",
         logo: "/logos/cursor.svg",

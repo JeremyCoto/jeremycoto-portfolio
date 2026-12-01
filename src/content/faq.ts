@@ -29,7 +29,7 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: "Which technologies do you use?",
     answer:
-      "Next.js, React and TypeScript on the frontend, Tailwind CSS for design systems, Supabase and PostgreSQL with Drizzle ORM for data, and Claude for AI features – all deployed on Vercel.",
+      "Next.js, React and TypeScript on the frontend, Tailwind CSS for design systems, Supabase and PostgreSQL with Drizzle ORM for data, and large language models for AI features – all deployed on Vercel.",
   },
   {
     question: "Can you add AI to an existing product?",

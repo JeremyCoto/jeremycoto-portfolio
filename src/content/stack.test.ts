@@ -13,15 +13,15 @@ import {
 } from "@/content/stack";
 
 describe("stack", () => {
-  it("keeps the 6 technologies and 10 tools of the current site", () => {
+  it("keeps the 6 technologies and 9 tools of the current site", () => {
     expect(TECH_STACK).toHaveLength(6);
-    expect(TOOLS).toHaveLength(10);
+    expect(TOOLS).toHaveLength(9);
     expect(STACK_GROUPS.map((group) => group.title)).toEqual(["Stack", "Tools"]);
   });
 
   it("builds one entry per unique item (Supabase appears in both groups)", () => {
-    expect(STACK_ENTRIES).toHaveLength(15);
-    expect(new Set(STACK_ENTRIES.map((entry) => entry.slug)).size).toBe(15);
+    expect(STACK_ENTRIES).toHaveLength(14);
+    expect(new Set(STACK_ENTRIES.map((entry) => entry.slug)).size).toBe(14);
     const supabase = getStackEntry("supabase");
     expect(supabase?.group).toBe("Stack");
     expect(supabase?.secondary?.group).toBe("Tools");
