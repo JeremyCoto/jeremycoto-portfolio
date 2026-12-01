@@ -11,6 +11,7 @@ import {
 } from "@/components/content-card";
 import { ClosingGlow } from "@/components/home/closing-glow";
 import { ContactCard } from "@/components/home/contact-card";
+import { StackDock } from "@/components/home/stack-dock";
 import { WorkCard } from "@/components/home/work-card";
 import { PageEnter } from "@/components/page-enter";
 import { PhotoGallery } from "@/components/photo-gallery";
@@ -63,6 +64,9 @@ export default function Home() {
           <ServiceLinks />
           <SocialIconRow />
         </PageEnter>
+      </Container>
+      <Container className="mt-6">
+        <StackDock />
       </Container>
       <PhotoGallery />
       <Container className="mt-24 md:mt-28">
