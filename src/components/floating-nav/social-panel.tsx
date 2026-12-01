@@ -1,11 +1,13 @@
 import { PANEL_WIDTH_CLASS, PanelRow } from "@/components/floating-nav/panel-row";
-import { GitHubIcon, XIcon } from "@/components/social-icons";
+import { GitHubIcon, InstagramIcon, LinkedInIcon, XIcon } from "@/components/social-icons";
 import { SOCIAL_LINKS, type SocialName } from "@/content/site";
 import { cn } from "@/lib/utils";
 
 const PANEL_NETWORKS = [
   { name: "github", icon: GitHubIcon },
   { name: "x", icon: XIcon },
+  { name: "instagram", icon: InstagramIcon },
+  { name: "linkedin", icon: LinkedInIcon },
 ] as const satisfies readonly { name: SocialName; icon: typeof GitHubIcon }[];
 
 export function SocialPanel() {
