@@ -10,7 +10,7 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { ArrowUpRightIcon, PauseIcon, PlayIcon } from "@heroicons/react/24/outline";
+import { ArrowUpRightIcon } from "@heroicons/react/24/outline";
 import { useReducedMotion } from "motion/react";
 
 import { cn } from "@/lib/utils";
@@ -40,7 +40,6 @@ interface WorksWheelProps extends Omit<ComponentPropsWithoutRef<"section">, "chi
   items: readonly WorksWheelItem[];
   /** Texto del centro del anillo y nombre accesible. */
   label: string;
-  hint: string;
   action: string;
 }
 
@@ -76,37 +75,29 @@ function place(ringDeg: number, drumDeg: number, ringR: number, drumR: number, b
   );
 }
 
-const CARD_BUTTON =
-  "absolute bottom-2.5 flex h-8 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm ring-1 ring-foreground/10 backdrop-blur-sm transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
-
 interface CardMediaProps {
   item: WorksWheelItem & { video: string };
   action: string;
   /** Es la tarjeta seleccionada: solo ella reproduce el vídeo. */
   isActive: boolean;
-  /** Está desplegada al frente: solo entonces muestra sus botones. */
+  /** Está desplegada al frente: solo entonces muestra el botón. */
   isFront: boolean;
 }
 
 function CardMedia({ item, action, isActive, isFront }: CardMediaProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const reduceMotion = useReducedMotion() ?? false;
-  // null = el visitante no ha decidido: manda la preferencia de movimiento.
-  const [pausedByUser, setPausedByUser] = useState<boolean | null>(null);
-  const isPaused = pausedByUser ?? reduceMotion;
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
-    if (!isActive || isPaused) {
+    if (!isActive || reduceMotion) {
       video.pause();
       return;
     }
-    video.play().catch((error: unknown) => {
-      // El navegador bloqueó la reproducción automática (p. ej., ahorro de batería): se ofrece el botón.
-      if (error instanceof DOMException && error.name === "NotAllowedError") setPausedByUser(true);
-    });
-  }, [isActive, isPaused]);
+    // Si el navegador bloquea la reproducción automática, se queda la portada.
+    video.play().catch(() => undefined);
+  }, [isActive, reduceMotion]);
 
   return (
     <>
@@ -126,21 +117,13 @@ function CardMedia({ item, action, isActive, isFront }: CardMediaProps) {
         inert={!isFront}
         className={cn("transition-opacity duration-300 motion-reduce:transition-none", !isFront && "opacity-0")}
       >
-        <button
-          type="button"
-          aria-label={isPaused ? "Play video" : "Pause video"}
-          onClick={() => setPausedByUser(!isPaused)}
-          className={cn(CARD_BUTTON, "left-2.5 w-8")}
-        >
-          {isPaused ? <PlayIcon className="size-4" /> : <PauseIcon className="size-4" />}
-        </button>
         {item.href ? (
           <a
             href={item.href}
             target="_blank"
             rel="noopener noreferrer"
             draggable={false}
-            className={cn(CARD_BUTTON, "right-2.5 gap-1 px-3 text-xs font-medium")}
+            className="absolute right-2.5 bottom-2.5 flex h-8 items-center justify-center gap-1 rounded-full bg-background/90 px-3 text-xs font-medium text-foreground shadow-sm ring-1 ring-foreground/10 backdrop-blur-sm transition hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
           >
             {action}
             <span className="sr-only">{item.title} (opens in a new tab)</span>
@@ -161,7 +144,7 @@ function CardPlaceholder({ title, index }: { title: string; index: number }) {
   );
 }
 
-export function WorksWheel({ items, label, hint, action, className, ...props }: WorksWheelProps) {
+export function WorksWheel({ items, label, action, className, ...props }: WorksWheelProps) {
   const stageRef = useRef<HTMLDivElement>(null);
   const wheelRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -308,7 +291,7 @@ export function WorksWheel({ items, label, hint, action, className, ...props }: 
     }
     if (!current.isDragging) {
       if (Math.abs(event.clientY - current.startY) < DRAG_THRESHOLD) return;
-      // Se captura solo al arrastrar: capturar al pulsar anularía los clics en los botones.
+      // Se captura solo al arrastrar: capturar al pulsar anularía el clic en Preview.
       event.currentTarget.setPointerCapture(event.pointerId);
       skipClick.current = true;
     }
@@ -370,7 +353,6 @@ export function WorksWheel({ items, label, hint, action, className, ...props }: 
           <span className="tracking-tight" style={{ fontSize: metrics.title }}>
             {label}
           </span>
-          <span className="text-xs text-muted-foreground">{hint}</span>
         </div>
 
         <div ref={wheelRef} className="absolute top-1/2 left-1/2 transform-3d">

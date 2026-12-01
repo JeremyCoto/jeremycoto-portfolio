@@ -8,7 +8,6 @@ export function ProjectsPanel() {
     <WorksWheel
       items={PROJECT_SLOTS}
       label="Projects"
-      hint="Scroll or drag"
       action="Preview"
       className="h-[min(36rem,calc(100svh-9rem))] w-[min(60rem,calc(100vw-2.5rem))]"
     />
