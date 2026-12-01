@@ -1,19 +1,17 @@
-// Favicon desde ~/Documents/Jeremy_IMG/IMG_2292.heic (original intacto): cara centrada en círculo.
+// Favicon desde el retrato de día del portafolio anterior (original intacto): cara centrada en círculo.
+// De frente y con luz, se reconoce a 16 px en pestañas claras y oscuras. El avatar usa otra foto.
 // Genera src/app/favicon.ico (16/32/48), src/app/icon.png (512) y src/app/apple-icon.png (180, cuadrado).
-import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
-import { homedir, tmpdir } from "node:os";
+import { writeFileSync } from "node:fs";
+import { homedir } from "node:os";
 import { join } from "node:path";
 import sharp from "sharp";
 
-const SOURCE = join(homedir(), "Documents", "Jeremy_IMG", "IMG_2292.heic");
+const SOURCE = join(homedir(), "Documents", "portafolio", "public", "images", "profile", "portrait.jpg");
 const APP = join(process.cwd(), "src", "app");
 // Recorte más cerrado que el avatar: a 16–32 px la cara debe ocupar casi todo el círculo.
-const FACE_BOX = { left: 1117, top: 1600, width: 1040, height: 1040 };
+const FACE_BOX = { left: 403, top: 222, width: 500, height: 500 };
 
-const jpeg = join(mkdtempSync(join(tmpdir(), "jc-favicon-")), "face.jpg");
-execFileSync("sips", ["-s", "format", "jpeg", SOURCE, "--out", jpeg], { stdio: "ignore" });
-const face = await sharp(jpeg).rotate().extract(FACE_BOX).toBuffer();
+const face = await sharp(SOURCE).rotate().extract(FACE_BOX).toBuffer();
 
 async function round(size) {
   const mask = Buffer.from(
