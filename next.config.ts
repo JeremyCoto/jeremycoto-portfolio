@@ -11,6 +11,8 @@ const SECURITY_HEADERS = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // `next dev` no crea archivos para asistentes de IA (AGENTS.md).
+  agentRules: false,
   images: { formats: ["image/avif", "image/webp"], qualities: [75, 90] },
   async headers() {
     return [
