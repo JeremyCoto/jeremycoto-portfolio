@@ -5,20 +5,14 @@ import { Inter } from "next/font/google";
 import { Providers } from "@/app/providers";
 import { Layout } from "@/components/layout";
 import { SITE } from "@/content/site";
+import { SITE_URL } from "@/lib/site-url";
 
 import "@/styles/tailwind.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
-/** URL pública: SITE_URL si existe; si no, el dominio de producción que da Vercel. */
-const siteUrl =
-  process.env.SITE_URL ??
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL
-    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-    : "http://localhost:3000");
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE_URL),
   title: { template: `%s - ${SITE.name}`, default: SITE.title },
   description: SITE.description,
   openGraph: {

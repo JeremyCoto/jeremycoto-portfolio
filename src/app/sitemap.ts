@@ -3,8 +3,7 @@ import type { MetadataRoute } from "next";
 import { SERVICES, serviceHref } from "@/content/services";
 import { NAV_ITEMS } from "@/content/site";
 import { STACK_ENTRIES, stackHref } from "@/content/stack";
-
-const SITE_URL = process.env.SITE_URL ?? "http://localhost:3000";
+import { SITE_URL } from "@/lib/site-url";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
