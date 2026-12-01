@@ -3,14 +3,17 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, type ComponentPropsWithoutRef, type CSSProperties } from "react";
+import { useContext, useEffect, useRef, type ComponentPropsWithoutRef, type CSSProperties } from "react";
 
+import { AppContext } from "@/app/providers";
 import { Container } from "@/components/container";
+import { AvatarRecorder } from "@/components/header/avatar-recorder";
 import { DesktopNavigation } from "@/components/header/desktop-navigation";
 import { MobileNavigation } from "@/components/header/mobile-navigation";
 import { ThemeToggle } from "@/components/header/theme-toggle";
 import { PageEnter } from "@/components/page-enter";
 import { SITE } from "@/content/site";
+import { useAvatarFlight } from "@/hooks/use-avatar-flight";
 import avatarImage from "@/images/photos/avatar.jpg";
 import { cn } from "@/lib/utils";
 
@@ -46,12 +49,25 @@ function Avatar({
   className,
   ...props
 }: Omit<ComponentPropsWithoutRef<typeof Link>, "href"> & { large?: boolean }) {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+  const imageRef = useRef<HTMLImageElement>(null);
+  useAvatarFlight(linkRef, imageRef);
+
   return (
-    <Link href="/" aria-label="Home" className={cn(className, "pointer-events-auto")} {...props}>
+    <Link
+      ref={linkRef}
+      href="/"
+      aria-label="Home"
+      className={cn("block rounded-full", className, "pointer-events-auto")}
+      {...props}
+    >
       <Image
+        ref={imageRef}
         src={avatarImage}
         alt={SITE.name}
-        sizes={large ? "4rem" : "2.25rem"}
+        // Mismo archivo en los dos tamaños y sin esperar a decodificarlo: la foto no parpadea al cambiar.
+        sizes="4rem"
+        decoding="sync"
         className={cn("rounded-full bg-muted object-cover", large ? "h-16 w-16" : "h-9 w-9")}
         priority
       />
@@ -134,9 +150,11 @@ function useHeaderScroll(isHomePage: boolean) {
 export function Header() {
   const isHomePage = usePathname() === "/";
   const { headerRef, avatarRef } = useHeaderScroll(isHomePage);
+  const { previousPathname } = useContext(AppContext);
 
   return (
     <>
+      <AvatarRecorder isHomePage={isHomePage} />
       <header
         className="pointer-events-none relative z-50 flex flex-none flex-col"
         style={{ height: "var(--header-height)", marginBottom: "var(--header-mb)" }}
@@ -149,7 +167,8 @@ export function Header() {
                 className="top-(--avatar-top,--spacing(3)) w-full"
                 style={{ position: cssPosition("--header-inner-position") }}
               >
-                <PageEnter className="relative">
+                {/* Al llegar desde otra página, la foto se desliza: la entrada es solo para la primera carga. */}
+                <PageEnter className={cn("relative", previousPathname && "animate-none!")}>
                   <AvatarContainer
                     className="absolute top-3 left-0 origin-left transition-opacity"
                     style={{
@@ -175,7 +194,7 @@ export function Header() {
             <div className="relative flex gap-4">
               <div className="flex flex-1">
                 {!isHomePage ? (
-                  <AvatarContainer>
+                  <AvatarContainer data-avatar-frame="">
                     <Avatar />
                   </AvatarContainer>
                 ) : null}
