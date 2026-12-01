@@ -91,6 +91,11 @@
 }
 
 @layer base {
+  /* Al navegar con teclado, el elemento enfocado no queda bajo la barra flotante. */
+  html {
+    scroll-padding-bottom: 6rem;
+  }
+
   * {
     @apply border-border outline-ring/50;
   }
