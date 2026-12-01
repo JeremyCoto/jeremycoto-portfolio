@@ -25,6 +25,7 @@ import { cn } from "@/lib/utils";
 /*
  * Tech Stack Dock, de carolina (21st.dev/@carolinaraulino/components/techstack).
  * Misma animación y mismos valores que el original, con los colores del portafolio.
+ * Además, la fila avanza en bucle (clase `tool-carousel`) y se detiene al señalar o tocar una ficha.
  */
 
 export interface ToolDockItem {
@@ -36,7 +37,7 @@ export interface ToolDockItem {
 
 type ToolDockProps = Omit<ComponentPropsWithoutRef<"div">, "children"> & {
   items: readonly ToolDockItem[];
-  /** Tamaño máximo en px; la fila se encoge si no cabe. */
+  /** Tamaño de cada ficha en px. */
   size?: number;
   /** Cuánto se mete cada ficha bajo la anterior, en proporción a su ancho. */
   overlap?: number;
@@ -53,6 +54,12 @@ const REACH = 1.2;
 /** Cuánto sube una ficha ampliada, en altos de ficha. */
 const LIFT = 0.19;
 const SPRING = { stiffness: 520, damping: 40, mass: 0.5 };
+
+/**
+ * Veces que se repite la lista. Al recorrer una copia, la siguiente ocupa su lugar sin saltos;
+ * tres cubren el ancho máximo del contenido (1024 px) con las 14 fichas del stack.
+ */
+const COPIES = 3;
 
 /** Centro en reposo de cada hueco, medido sin transformaciones. */
 interface DockLayout {
@@ -84,6 +91,8 @@ interface DockTileProps {
   item: ToolDockItem;
   index: number;
   count: number;
+  /** Posición dentro de su copia: todas las copias se ven iguales. */
+  position: number;
   pointer: MotionValue<number>;
   layout: RefObject<DockLayout>;
   still: boolean;
@@ -99,13 +108,16 @@ const DockTile = memo(function DockTile({
   item,
   index,
   count,
+  position,
   pointer,
   layout,
   still,
   overlap,
   magnification,
 }: DockTileProps) {
-  const lean = TILT[index % TILT.length];
+  // Las copias son solo visuales: el lector de pantalla lee la lista una vez.
+  const isCopy = index !== position;
+  const lean = TILT[position % TILT.length];
   // Lo que una ficha ampliada aparta a cada vecina, en anchos de ficha.
   const room = Math.max(0, overlap + magnification / 2);
 
@@ -128,18 +140,20 @@ const DockTile = memo(function DockTile({
 
   return (
     <motion.li
-      custom={{ index, still }}
+      aria-hidden={isCopy || undefined}
+      custom={{ index: position, still }}
       variants={DEAL}
-      className="pointer-events-none relative flex"
+      className={cn("pointer-events-none relative flex", isCopy && "motion-reduce:hidden")}
       style={{
         // En reposo cada ficha tapa a la siguiente.
         zIndex: count - index,
-        marginLeft: index === 0 ? 0 : `calc(var(--tool-dock-size) * ${-overlap})`,
+        // También la primera: así las copias miden lo mismo y el bucle no salta.
+        marginLeft: `calc(var(--tool-dock-size) * ${-overlap})`,
       }}
     >
       <motion.div
-        role="img"
-        aria-label={item.label}
+        role={isCopy ? undefined : "img"}
+        aria-label={isCopy ? undefined : item.label}
         style={{ x, y, scale, rotate }}
         className="size-(--tool-dock-size) origin-bottom will-change-transform select-none"
       >
@@ -149,7 +163,7 @@ const DockTile = memo(function DockTile({
   );
 });
 
-/** Fila de fichas solapadas que crece alrededor del puntero, con un tooltip que se desliza. */
+/** Fila de fichas solapadas que avanza en bucle y crece alrededor del puntero, con un tooltip que se desliza. */
 export function ToolDock({
   items,
   size = 56,
@@ -180,7 +194,10 @@ export function ToolDock({
       if (!element) return;
       const slots = Array.from(element.children).filter((child) => child instanceof HTMLElement);
       layout.current = {
-        centers: slots.map((slot) => slot.offsetLeft + slot.offsetWidth / 2),
+        // Las copias ocultas (movimiento reducido) no cuentan.
+        centers: slots.map((slot) =>
+          slot.offsetWidth ? slot.offsetLeft + slot.offsetWidth / 2 : Number.POSITIVE_INFINITY,
+        ),
         width: slots[0]?.offsetWidth ?? 0,
       };
     }
@@ -205,7 +222,7 @@ export function ToolDock({
     setGlide(current.current !== null);
     current.current = nearest;
     setIsOpen(true);
-    setText(items[nearest]?.label ?? "");
+    setText(items[nearest % items.length]?.label ?? "");
     setAt(centers[nearest]);
   }
 
@@ -215,19 +232,26 @@ export function ToolDock({
     setIsOpen(false);
   }
 
-  // La fila cabe en su contenedor, con sitio para abrirse a ambos lados.
-  const span = 1 + (items.length - 1) * (1 - overlap) + 2 * Math.max(0, overlap + magnification / 2);
   // Lo que sube una ficha ampliada; el tooltip queda por encima.
   const rise = LIFT + magnification;
+  const tiles = Array.from({ length: COPIES }, () => items).flat();
 
   return (
-    <div className={cn("@container flex w-full justify-center", className)} {...props}>
+    <div
+      className={cn(
+        "pointer-events-none overflow-hidden mask-[linear-gradient(to_right,transparent,black_8%,black_92%,transparent)] pb-3 motion-reduce:pointer-events-auto motion-reduce:[scrollbar-width:none] motion-reduce:overflow-x-auto",
+        className,
+      )}
+      {...props}
+    >
       <div
-        className="relative w-fit pt-[calc(var(--tool-dock-size)*var(--tool-dock-rise)+2.75rem)]"
+        className="tool-carousel relative mx-auto w-max pt-[calc(var(--tool-dock-size)*var(--tool-dock-rise)+2.75rem)]"
         style={
           {
-            "--tool-dock-size": `min(${size}px, calc((100cqw - 1rem) / ${span}))`,
+            "--tool-dock-size": `${size}px`,
             "--tool-dock-rise": rise,
+            "--tool-dock-copies": COPIES,
+            animationPlayState: isOpen ? "paused" : "running",
           } as CSSProperties
         }
       >
@@ -250,7 +274,7 @@ export function ToolDock({
           aria-label={label}
           initial="hidden"
           whileInView="shown"
-          viewport={{ once: true, amount: 0.2 }}
+          viewport={{ once: true }}
           onPointerMove={(event) => track(event.clientX)}
           onPointerDown={(event) => track(event.clientX)}
           onPointerLeave={release}
@@ -258,14 +282,15 @@ export function ToolDock({
             if (event.pointerType !== "mouse") release();
           }}
           onPointerCancel={release}
-          className="relative flex w-fit touch-pan-y"
+          className="pointer-events-auto relative flex w-max touch-pan-y motion-reduce:touch-auto"
         >
-          {items.map((item, index) => (
+          {tiles.map((item, index) => (
             <DockTile
-              key={item.label}
+              key={`${item.label}-${index}`}
               item={item}
               index={index}
-              count={items.length}
+              count={tiles.length}
+              position={index % items.length}
               pointer={pointer}
               layout={layout}
               still={still}

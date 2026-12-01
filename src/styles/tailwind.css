@@ -245,3 +245,20 @@
     animation: none;
   }
 }
+
+/* Bucle del stack (components/ui/techstack.tsx): avanza justo una copia de la lista. */
+@keyframes tool-carousel {
+  to {
+    transform: translateX(calc(-100% / var(--tool-dock-copies)));
+  }
+}
+
+.tool-carousel {
+  animation: tool-carousel 28s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-carousel {
+    animation: none;
+  }
+}
