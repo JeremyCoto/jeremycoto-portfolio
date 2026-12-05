@@ -9,6 +9,7 @@ import {
   nearestIndex,
   rankByGaps,
   slotCenter,
+  wheelShift,
   wrappedDelta,
 } from "@/components/ui/liquid-glass-carousel-utils/track";
 
@@ -75,5 +76,14 @@ describe("carousel track", () => {
     expect(cardHeight(960, 576)).toBe(Math.round((320 * 576) / 440));
     // 350 × 416: Warp daría 156 px; el original, 52 % del alto
     expect(cardHeight(350, 416)).toBe(Math.round(416 * 0.52));
+  });
+
+  it("moves against a horizontal swipe and with a vertical scroll", () => {
+    // deslizar a la izquierda en el touchpad del Mac da deltaX positivo: la fila retrocede
+    expect(wheelShift(40, 3)).toBe(-40);
+    expect(wheelShift(-40, -2)).toBe(40);
+    // la rueda vertical avanza como en el original
+    expect(wheelShift(0, 50)).toBe(50);
+    expect(wheelShift(2, -30)).toBe(-30);
   });
 });

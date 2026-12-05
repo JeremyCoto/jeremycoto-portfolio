@@ -47,6 +47,7 @@ import {
   rankByGaps,
   slotCenter,
   stageUnit,
+  wheelShift,
   wrappedDelta,
 } from "@/components/ui/liquid-glass-carousel-utils/track";
 import { createViewCursor } from "@/components/ui/liquid-glass-carousel-utils/view-cursor";
@@ -411,7 +412,7 @@ export function createCarousel(
     if (inputLocked()) return;
     userInteracted = true;
     pendingFocus = null;
-    target += (e.deltaY || e.deltaX) * MOTION.wheel;
+    target += wheelShift(e.deltaX, e.deltaY) * MOTION.wheel;
     lastInput = performance.now();
     snapped = false;
   }

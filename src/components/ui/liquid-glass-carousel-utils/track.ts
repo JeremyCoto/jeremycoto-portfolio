@@ -136,3 +136,12 @@ export function cardHeight(width: number, height: number): number {
   const liquid = Math.min(height * LIQUID_PANEL_RATIO, (width * NARROW_ROW_SHARE) / WARP_CARD_ASPECT);
   return Math.max(MIN_CARD_HEIGHT, Math.round(Math.max(warp, liquid)));
 }
+
+/**
+ * Cuánto avanza la fila con un gesto de rueda o touchpad, según su eje dominante.
+ * En horizontal va al revés que el gesto: deslizar a la izquierda mueve las tarjetas a la derecha.
+ * En vertical, como en el original: hacia abajo avanza.
+ */
+export function wheelShift(deltaX: number, deltaY: number): number {
+  return Math.abs(deltaX) > Math.abs(deltaY) ? -deltaX : deltaY;
+}
