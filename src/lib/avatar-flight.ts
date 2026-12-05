@@ -1,4 +1,4 @@
-import { lerp } from "@/lib/works-wheel";
+import { lerp } from "@/lib/math";
 
 /** Posición y tamaño en la ventana (el avatar es cuadrado). */
 export interface AvatarBox {
