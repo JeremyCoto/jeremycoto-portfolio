@@ -6,7 +6,7 @@ import { useCallback, useMemo, useState } from "react";
 import { ContactPanel } from "@/components/floating-nav/contact-panel";
 import { ChartSplineIcon, HouseIcon, InboxIcon, PackageOpenIcon } from "@/components/floating-nav/nav-icons";
 import { NowPanel } from "@/components/floating-nav/now-panel";
-import { ProjectsPanel } from "@/components/floating-nav/projects-panel";
+import { ProjectsPanel, usePreloadProjectsCarousel } from "@/components/floating-nav/projects-panel";
 import { SocialPanel } from "@/components/floating-nav/social-panel";
 import { GitHubIcon } from "@/components/social-icons";
 import { ExpandableTabs, type ExpandableTabsItem } from "@/components/ui/be-ui-expandable-tabs";
@@ -20,6 +20,7 @@ export function FloatingNav() {
   const [openItem, setOpenItem] = useState<string | null>(null);
   const [pathnameWhenOpen, setPathnameWhenOpen] = useState(pathname);
   const close = useCallback(() => setOpenItem(null), []);
+  usePreloadProjectsCarousel();
 
   // Cerrar al cambiar de ruta (patrón de estado derivado de React).
   if (pathnameWhenOpen !== pathname) {

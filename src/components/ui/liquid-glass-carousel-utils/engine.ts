@@ -129,8 +129,12 @@ export function createCarousel(
 
   const loader = new THREE.TextureLoader();
   loader.setCrossOrigin("anonymous");
-  const sources: Source[] = items.map((slide) =>
-    createSource(slide, {
+  // las tarjetas repetidas (mismo objeto) comparten vídeo y textura: un solo decodificado por proyecto
+  const unique = new Map<CarouselSlide, Source>();
+  const sources: Source[] = items.map((slide) => {
+    const shared = unique.get(slide);
+    if (shared) return shared;
+    const source = createSource(slide, {
       renderer,
       loader,
       reduced,
@@ -143,8 +147,11 @@ export function createCarousel(
           target = scroll;
         }
       },
-    }),
-  );
+    });
+    unique.set(slide, source);
+    return source;
+  });
+  const uniqueSources = [...unique.values()];
 
   let track = buildTrack([], 0, GAP);
   function recomputeTotal() {
@@ -649,7 +656,7 @@ export function createCarousel(
     if (!running) return;
     if (!visible || document.hidden) {
       raf = 0;
-      playVideos(sources, false);
+      playVideos(uniqueSources, false);
       return;
     }
     if (!dragging) {
@@ -701,7 +708,7 @@ export function createCarousel(
 
   function startLoop() {
     if (!running || raf) return;
-    playVideos(sources, true);
+    playVideos(uniqueSources, true);
     raf = requestAnimationFrame(tick);
   }
 
@@ -760,7 +767,7 @@ export function createCarousel(
     if (entryAnim) entryAnim.kill();
     gsap.killTweensOf(glow.fx);
     viewCursor.dispose();
-    disposeSources(sources);
+    disposeSources(uniqueSources);
     renderer.dispose();
     rt.dispose();
     roundTex.dispose();
