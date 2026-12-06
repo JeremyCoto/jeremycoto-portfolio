@@ -76,7 +76,7 @@ export const NAV_ITEMS: NavItem[] = [
 export const HERO = {
   title: "Building Scalable Software & AI Solutions.",
   intro:
-    "I’m Jeremy Coto, an independent AI Software Developer from Costa Rica. I build websites, SaaS products and AI solutions that solve real problems – fast, scalable and ready to grow.",
+    "I’m Jeremy Coto, a software developer working across AI-powered solutions, web development, system architecture, and UI/UX, connecting technologies to build scalable and refined digital products.",
   /** Especialidades bajo la descripción. */
   specialties: [
     "Web Design & UX/UI",

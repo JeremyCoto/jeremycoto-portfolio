@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Fragment } from "react";
 import { ChevronRightIcon } from "@heroicons/react/24/outline";
 
 import { Container } from "@/components/container";
@@ -33,16 +34,23 @@ function FeaturedService({ service }: { service: Service }) {
   );
 }
 
-/** Especialidades bajo la descripción, como texto: dos filas de tres (tres de dos en el móvil). */
+/** Especialidades bajo la descripción, como texto: tres en una línea y las otras tres debajo (en el móvil fluyen solas). */
+const SPECIALTIES_PER_LINE = 3;
+
 function Specialties() {
   return (
     <ul
       role="list"
       aria-label="Specialties"
-      className="mt-6 grid max-w-xl grid-cols-2 gap-x-5 gap-y-2 text-sm font-medium text-foreground/70 sm:grid-cols-3"
+      className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-foreground/70"
     >
-      {HERO.specialties.map((specialty) => (
-        <li key={specialty}>{specialty}</li>
+      {HERO.specialties.map((specialty, index) => (
+        <Fragment key={specialty}>
+          {index > 0 && index % SPECIALTIES_PER_LINE === 0 ? (
+            <li role="presentation" aria-hidden="true" className="hidden basis-full sm:block" />
+          ) : null}
+          <li>{specialty}</li>
+        </Fragment>
       ))}
     </ul>
   );

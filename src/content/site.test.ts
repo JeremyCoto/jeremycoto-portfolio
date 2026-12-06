@@ -24,9 +24,10 @@ describe("site", () => {
 describe("hero", () => {
   it("leads with scalable software and AI", () => {
     expect(HERO.title).toBe("Building Scalable Software & AI Solutions.");
-    expect(HERO.intro).toMatch(/scalable/i);
-    // la descripción cabe en unas cuatro líneas
-    expect(HERO.intro.length).toBeLessThanOrEqual(190);
+    // texto indicado por Jeremy, tal cual
+    expect(HERO.intro).toBe(
+      "I’m Jeremy Coto, a software developer working across AI-powered solutions, web development, system architecture, and UI/UX, connecting technologies to build scalable and refined digital products.",
+    );
     expect(HERO.specialties).toEqual([
       "Web Design & UX/UI",
       "Frontend Development",
