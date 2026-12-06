@@ -1,40 +1,25 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
+import { useSyncExternalStore } from "react";
 
 import { isNavActive } from "@/components/header/current-page";
-import { LiquidNavbar, NimbusIcons, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar";
+import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar";
 import { NAV_ITEMS } from "@/content/site";
-
-const HOME_PATH = "/";
+import { cn } from "@/lib/utils";
 
 const noopSubscribe = () => () => {};
 
-/** Icono y escena de cada sección (la misma familia de iconos que la barra original). */
-const NAV_LOOK: Record<string, Pick<LiquidNavItem, "icon" | "fx">> = {
-  "/about": { icon: NimbusIcons.user, fx: "wave" },
-  "/services": { icon: NimbusIcons.briefcase, fx: "pop" },
-  "/stack": { icon: NimbusIcons.layers, fx: "spin" },
-  "/gear": { icon: NimbusIcons.wrench, fx: "drop" },
-};
+/** Las cuatro secciones de siempre, solo con palabras (sin icono no hay escena al tocar). */
+const ITEMS: LiquidNavItem[] = NAV_ITEMS.map((item) => ({ label: item.label, href: item.href, fx: "none" }));
 
-const ITEMS: LiquidNavItem[] = [
-  { label: "Home", href: HOME_PATH, icon: NimbusIcons.home, fx: "glow" },
-  ...NAV_ITEMS.map((item) => ({ label: item.label, href: item.href, ...NAV_LOOK[item.href] })),
-];
-
-/** La sección actual; en una página fuera del menú (p. ej. 404) la gota se queda en Home. */
-function activeIndex(pathname: string): number {
-  if (pathname === HOME_PATH) return 0;
-  const index = ITEMS.findIndex((item) => item.href !== HOME_PATH && item.href && isNavActive(pathname, item.href));
-  return index === -1 ? 0 : index;
-}
+/** Tinte de colores de Apple dentro de la burbuja: muy sutil. */
+const BUBBLE_TINT = 0.16;
 
 /**
- * Navegación del encabezado: Liquid Glass Navbar con Home, About, Services, Stack y Gear.
- * En pantallas estrechas muestra solo los iconos (como el original); el agua brilla con los colores de Apple.
+ * Menú de escritorio: la cápsula de siempre (About, Services, Stack, Gear) con la burbuja de agua de
+ * Liquid Glass Navbar bajo la sección actual. En el inicio ninguna sección está activa y no hay burbuja.
  */
 export function HeaderNavigation({ className }: { className?: string }) {
   const pathname = usePathname();
@@ -49,11 +34,17 @@ export function HeaderNavigation({ className }: { className?: string }) {
   return (
     <LiquidNavbar
       items={ITEMS}
-      active={activeIndex(pathname)}
+      active={ITEMS.findIndex((item) => item.href && isNavActive(pathname, item.href))}
       tone={mounted && resolvedTheme === "dark" ? "dark" : "light"}
+      variant="classic"
+      compact={false}
       spectrum={1}
+      bubbleTint={BUBBLE_TINT}
       label="Main"
-      className={className}
+      className={cn(
+        "rounded-full bg-card/90 text-sm shadow-lg ring-1 shadow-foreground/5 ring-border backdrop-blur-sm dark:bg-muted/90",
+        className,
+      )}
     />
   );
 }

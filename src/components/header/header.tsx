@@ -9,6 +9,7 @@ import { AppContext } from "@/app/providers";
 import { Container } from "@/components/container";
 import { AvatarRecorder } from "@/components/header/avatar-recorder";
 import { HeaderNavigation } from "@/components/header/header-navigation";
+import { MobileNavigation } from "@/components/header/mobile-navigation";
 import { ThemeToggle } from "@/components/header/theme-toggle";
 import { PageEnter } from "@/components/page-enter";
 import { SITE } from "@/content/site";
@@ -198,10 +199,14 @@ export function Header() {
                   </AvatarContainer>
                 ) : null}
               </div>
-              <div className="flex flex-1 justify-end md:justify-center">
-                <HeaderNavigation className="pointer-events-auto" />
+              <div className="flex flex-1 justify-center">
+                <MobileNavigation className="pointer-events-auto md:hidden" />
+                {/* contenedor aparte: los estilos propios de la barra no ceden ante max-md:hidden */}
+                <div className="pointer-events-auto max-md:hidden">
+                  <HeaderNavigation />
+                </div>
               </div>
-              <div className="flex justify-end md:flex-1">
+              <div className="flex flex-1 justify-end">
                 <div className="pointer-events-auto">
                   <ThemeToggle />
                 </div>

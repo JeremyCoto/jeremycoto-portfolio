@@ -11,7 +11,8 @@
  *
  * Copia de 21st.dev/@gughigug/components/liquid-glass-navbar con su misma física, shader y estilos.
  * Cambios para el portafolio: enlaces con next/link (sin recargar la página), la fuente del portafolio,
- * `label` para el nombre accesible, `spectrum` para teñir el brillo del agua con los colores de Apple,
+ * `label` para el nombre accesible, `spectrum` y `bubbleTint` para teñir el agua con los colores de Apple,
+ * `variant="classic"` con la cápsula del menú del portafolio, sin sección activa no hay burbuja,
  * y el código adaptado a las reglas de TypeScript y React del proyecto (sin cambiar el comportamiento).
  */
 
@@ -45,6 +46,10 @@ export type LiquidNavbarProps = {
   label?: string;
   /** Tiñe el brillo iridiscente del agua con los colores de Apple (0 = el del original, 1 = Apple). */
   spectrum?: number;
+  /** Tinte de colores de Apple dentro de la burbuja (0 = ninguno; valores bajos, muy sutil). */
+  bubbleTint?: number;
+  /** "classic": la cápsula y el tamaño del menú del portafolio, solo con palabras. */
+  variant?: "nimbus" | "classic";
   className?: string;
   style?: React.CSSProperties;
 };
@@ -165,6 +170,9 @@ const NIMBUS_CSS = `
 .nimbus-nav[data-compact="true"] .nimbus-item{padding:0 13px}
 .nimbus-nav[data-compact="true"] .nimbus-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:520px){.nimbus-nav:not([data-compact="false"]) .nimbus-item{padding:0 13px}.nimbus-nav:not([data-compact="false"]) .nimbus-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}
+.nimbus-nav[data-variant="classic"]{padding:4px;gap:0;--n-fg:var(--accent);--n-fg-soft:var(--foreground)}
+.nimbus-nav[data-variant="classic"] .nimbus-glass{display:none}
+.nimbus-nav[data-variant="classic"] .nimbus-item{height:36px;padding:0 12px;letter-spacing:normal}
 @media (prefers-reduced-motion:reduce){.nv-ico svg,.nv-ico::before,.nv-ico::after,.nv-door{animation:none!important;transition:none}}
 `;
 
@@ -187,7 +195,7 @@ const APPLE_GLSL = (() => {
 const VERT = `attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}`;
 const FRAG = `precision highp float;
 uniform vec2 uRes;uniform float uDpr;uniform float uTime;uniform vec4 uPill;
-uniform vec4 uBlob[6];uniform float uSy[6];uniform vec4 uRip[6];uniform vec3 uMouse;uniform float uDark;uniform float uAmb;uniform float uSpectrum;
+uniform vec4 uBlob[6];uniform float uSy[6];uniform vec4 uRip[6];uniform vec3 uMouse;uniform float uDark;uniform float uAmb;uniform float uSpectrum;uniform float uBubble;
 ${APPLE_GLSL}
 float sdRB(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}
 float sdCap(vec2 p,vec4 B,float sy){p-=B.xy;p.y/=sy;p.x=max(abs(p.x)-B.z,0.);return(length(p)-B.w)*min(1.,sy);}
@@ -223,6 +231,7 @@ void main(){
  float cres=dm*smoothstep(.12,.55,dot(n.xy,normalize(vec2(.55,.85))))*smoothstep(0.,3.,-dd);
  float body=.5+.5*clamp(-n.y*3.,-1.,1.);
  float da=dm*(.26+.14*body)*(1.-.35*uDark);vec3 dc=mix(tint,vec3(1.),body*.6);
+ dc=mix(dc,apple(p.x*.012+p.y*.008+uTime*.05),uBubble);
  float la=rim*.22;vec3 lc=mix(vec3(0.,.42,.78),vec3(.1,.55,.95),uDark);dc=lc*la+dc*da*(1.-la);da=la+da*(1.-la);
  la=clamp(cres*.7+smoothstep(.6,1.,cs)*.28*th*dm,0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
  la=clamp(dm*(spec*1.2+spec2*.5),0.,1.);dc=vec3(1.)*la+dc*(1.-la);da=la+da*(1.-la);
@@ -251,6 +260,8 @@ function makeState() {
     moving: false,
     split: false,
     ready: false,
+    /** Ninguna sección activa (p. ej. en el inicio): no se dibuja la burbuja. */
+    none: false,
     w: 0,
     h: 0,
     visible: true,
@@ -288,7 +299,20 @@ function initGL(canvas: HTMLCanvasElement): GLContext | null {
   gl.enableVertexAttribArray(loc);
   gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
   const u: Record<string, WebGLUniformLocation | null> = {};
-  for (const n of ["uRes", "uDpr", "uTime", "uPill", "uBlob", "uSy", "uRip", "uMouse", "uDark", "uAmb", "uSpectrum"])
+  for (const n of [
+    "uRes",
+    "uDpr",
+    "uTime",
+    "uPill",
+    "uBlob",
+    "uSy",
+    "uRip",
+    "uMouse",
+    "uDark",
+    "uAmb",
+    "uSpectrum",
+    "uBubble",
+  ])
     u[n] = gl.getUniformLocation(p, n);
   return { gl, u };
 }
@@ -336,6 +360,8 @@ export function LiquidNavbar({
   sound = false,
   label = "Main",
   spectrum = 0,
+  bubbleTint = 0,
+  variant = "nimbus",
   className,
   style,
 }: LiquidNavbarProps) {
@@ -353,9 +379,11 @@ export function LiquidNavbar({
   const dark = tone === "dark" ? 1 : 0;
   const darkRef = React.useRef(dark);
   const spectrumRef = React.useRef(spectrum);
+  const bubbleRef = React.useRef(bubbleTint);
   React.useLayoutEffect(() => {
     darkRef.current = dark;
     spectrumRef.current = spectrum;
+    bubbleRef.current = bubbleTint;
   });
 
   /* ---- drawing ---- */
@@ -377,19 +405,20 @@ export function LiquidNavbar({
       const sy = new Float32Array(6).fill(1);
       const head = s.lead === 0 ? s.a : s.b,
         tail = s.lead === 0 ? s.b : s.a;
-      blobs.set(
-        [
-          head.x,
-          T.cy,
-          s.q * (1 - 0.25 * thin),
-          T.r * (1 - 0.12 * thin),
-          tail.x,
-          T.cy,
-          s.q * (1 - 0.8 * thin),
-          T.r * (1 - 0.5 * thin),
-        ],
-        0,
-      );
+      if (!s.none)
+        blobs.set(
+          [
+            head.x,
+            T.cy,
+            s.q * (1 - 0.25 * thin),
+            T.r * (1 - 0.12 * thin),
+            tail.x,
+            T.cy,
+            s.q * (1 - 0.8 * thin),
+            T.r * (1 - 0.5 * thin),
+          ],
+          0,
+        );
       sy[0] = sy[1] = s.sy.s;
       s.sats.slice(0, 4).forEach((d, i) => blobs.set([d.x, d.y, 0, d.r], 8 + i * 4));
       g.uniform4fv(u.uBlob, blobs);
@@ -401,12 +430,13 @@ export function LiquidNavbar({
       g.uniform1f(u.uDark, darkRef.current);
       g.uniform1f(u.uAmb, s.reduce ? 0 : 1);
       g.uniform1f(u.uSpectrum, spectrumRef.current);
+      g.uniform1f(u.uBubble, bubbleRef.current);
       g.clearColor(0, 0, 0, 0);
       g.clear(g.COLOR_BUFFER_BIT);
       g.drawArrays(g.TRIANGLES, 0, 3);
     } else if (dropRef.current) {
       const left = Math.min(s.a.x, s.b.x) - s.q - r - PAD;
-      const width = sep + 2 * (s.q + r);
+      const width = s.none ? 0 : sep + 2 * (s.q + r);
       dropRef.current.style.width = `${width}px`;
       dropRef.current.style.transform = `translateX(${left}px) scaleY(${s.sy.s})`;
     }
@@ -508,8 +538,18 @@ export function LiquidNavbar({
   const measure = React.useCallback(() => {
     const nav = navRef.current;
     const el = itemRefs.current[current];
-    if (!nav || !el) return;
     const s = st.current;
+    if (nav && !el) {
+      // sin sección activa: la burbuja desaparece y, al elegir una, aparece ya en su sitio
+      s.none = true;
+      s.ready = false;
+      s.w = nav.offsetWidth;
+      s.h = nav.offsetHeight;
+      loop();
+      return;
+    }
+    if (!nav || !el) return;
+    s.none = false;
     s.w = nav.offsetWidth;
     s.h = nav.offsetHeight;
     const T = s.t;
@@ -661,6 +701,7 @@ export function LiquidNavbar({
       ref={navRef}
       className={["nimbus-nav", className].filter(Boolean).join(" ")}
       data-tone={tone}
+      data-variant={variant}
       data-gl="on"
       data-compact={compact === undefined ? undefined : String(compact)}
       data-refract={refract ? "on" : "off"}
