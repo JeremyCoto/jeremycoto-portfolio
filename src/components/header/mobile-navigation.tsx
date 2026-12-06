@@ -2,41 +2,39 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { ChevronDownIcon, XMarkIcon } from "@heroicons/react/24/outline";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { useEffect, useId, useRef, useState } from "react";
+import { PlusIcon } from "@heroicons/react/24/outline";
+import { motion, useReducedMotion, type Transition } from "motion/react";
 
-import { DialogOverlay } from "@/components/dialog";
-import { currentPageLabel } from "@/components/header/current-page";
+import { isNavActive } from "@/components/header/current-page";
 import { NAV_ITEMS } from "@/content/site";
-import { bouncySpring, contentFade, motionTransition } from "@/lib/transitions";
 import { cn } from "@/lib/utils";
 
-interface Bounds {
-  top: number;
-  left: number;
-  width: number;
-  height: number;
-}
+/*
+ * Navegación del móvil con la idea de Floating Action Button (21st.dev/@serafimcloud/components/floating-action-button):
+ * un botón redondo con «+» que gira 45° y se vuelve ×, y el menú que pasa de desenfocado, inclinado y algo más pequeño
+ * a nítido, con los tiempos del original (0,5 s el botón, 0,4 s el menú).
+ * En lugar de iconos, las palabras About, Services, Stack y Gear dentro de la misma cápsula que la navegación de
+ * escritorio, con la línea de acento bajo la página actual. El botón no se desplaza: en el encabezado del móvil no
+ * hay sitio para que viaje sin tapar el avatar.
+ */
 
-const TRAY_MARGIN = 16;
-const TRAY_TOP = 32;
-const TRAY_RADIUS = 24;
+const BUTTON_TURN: Transition = { duration: 0.5 };
+const CAPSULE_REVEAL: Transition = { duration: 0.4 };
+const WORD_REVEAL: Transition = { duration: 0.3 };
+/** Retraso entre palabras: la más cercana al botón aparece primero. */
+const WORD_STAGGER = 0.05;
+/** Inclinación de la cápsula cerrada (45° en el original, con iconos; menos con una cápsula de palabras). */
+const CAPSULE_TILT = 6;
+/** Desplazamiento de la cápsula cerrada hacia el botón, en px. */
+const CAPSULE_SHIFT = 16;
 
-/** Botón píldora que se transforma (resorte con rebote) en una bandeja con la navegación. */
 export function MobileNavigation({ className }: { className?: string }) {
   const pathname = usePathname();
-  const currentPage = currentPageLabel(pathname);
-  const reduceMotion = useReducedMotion();
-  const titleId = useId();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-
+  const reduceMotion = useReducedMotion() ?? false;
+  const menuId = useId();
+  const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
-  // Sigue montada durante la animación de salida para que el botón real no aparezca antes.
-  const [trayMounted, setTrayMounted] = useState(false);
-  const [origin, setOrigin] = useState<Bounds | null>(null);
-  const [target, setTarget] = useState<Bounds | null>(null);
   const [pathnameWhenOpen, setPathnameWhenOpen] = useState(pathname);
 
   // Cerrar al cambiar de ruta (patrón de estado derivado de React).
@@ -45,142 +43,92 @@ export function MobileNavigation({ className }: { className?: string }) {
     setOpen(false);
   }
 
-  function openMenu() {
-    const rect = triggerRef.current?.getBoundingClientRect();
-    if (!rect) return;
-    setOrigin({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
-    setTarget({ top: TRAY_TOP, left: TRAY_MARGIN, width: window.innerWidth - TRAY_MARGIN * 2, height: rect.height });
-    setTrayMounted(true);
-    setOpen(true);
-    triggerRef.current?.blur();
-  }
-
-  function closeMenu() {
-    setOpen(false);
-  }
-
-  function measureTargetHeight() {
-    const content = contentRef.current;
-    if (!content) return;
-    const height = content.scrollHeight;
-    setTarget((current) => (current && current.height !== height ? { ...current, height } : current));
-  }
-
-  useLayoutEffect(() => {
-    if (open) measureTargetHeight();
-  }, [open]);
-
   useEffect(() => {
     if (!open) return;
-
+    // el avatar de la izquierda se desvanece mientras el menú está abierto (ver tailwind.css)
+    document.documentElement.dataset.mobileNav = "open";
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
-    function onResize() {
-      setTarget((current) =>
-        current ? { ...current, left: TRAY_MARGIN, width: window.innerWidth - TRAY_MARGIN * 2 } : current,
-      );
-      requestAnimationFrame(measureTargetHeight);
+    function onPointerDown(event: PointerEvent) {
+      if (event.target instanceof Node && !rootRef.current?.contains(event.target)) setOpen(false);
     }
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("resize", onResize);
+    document.addEventListener("pointerdown", onPointerDown);
     return () => {
-      document.body.style.overflow = previousOverflow;
+      delete document.documentElement.dataset.mobileNav;
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("resize", onResize);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, [open]);
 
-  const transition = motionTransition(bouncySpring, reduceMotion);
-  const labelFade = motionTransition(contentFade, reduceMotion);
-  // Mitad de la altura = cápsula exacta (un radio enorme tardaría en "asentarse").
-  const pillRadius = origin ? origin.height / 2 : 20;
-  const collapsed = origin
-    ? { top: origin.top, left: origin.left, width: origin.width, height: origin.height, borderRadius: pillRadius }
-    : undefined;
+  const instant = { duration: 0 };
+  const count = NAV_ITEMS.length;
 
   return (
-    <div className={cn("relative", className)}>
-      <button
-        ref={triggerRef}
+    <div ref={rootRef} className={cn("relative flex items-center", className)}>
+      <motion.nav
+        id={menuId}
+        aria-label="Mobile"
+        inert={!open}
+        initial={false}
+        animate={
+          open
+            ? { opacity: 1, x: 0, scale: 1, rotate: 0, filter: "blur(0px)" }
+            : { opacity: 0, x: CAPSULE_SHIFT, scale: 0.9, rotate: CAPSULE_TILT, filter: "blur(2px)" }
+        }
+        transition={reduceMotion ? instant : CAPSULE_REVEAL}
+        style={{ transformOrigin: "right center" }}
+        className={cn(
+          "absolute top-1/2 right-full mr-1.5 -translate-y-1/2 min-[380px]:mr-2",
+          open ? "pointer-events-auto" : "pointer-events-none",
+        )}
+      >
+        {/* la misma cápsula que la navegación de escritorio */}
+        <ul className="flex rounded-full bg-card/90 px-1 text-xs font-medium text-foreground shadow-lg ring-1 shadow-foreground/5 ring-border backdrop-blur-sm min-[400px]:text-[13px] dark:bg-muted/90">
+          {NAV_ITEMS.map((item, index) => {
+            // la palabra más cercana al botón aparece primero
+            const distance = count - 1 - index;
+            const isActive = isNavActive(pathname, item.href);
+            return (
+              <motion.li
+                key={item.href}
+                initial={false}
+                animate={open ? { opacity: 1, filter: "blur(0px)" } : { opacity: 0, filter: "blur(2px)" }}
+                transition={reduceMotion ? instant : { ...WORD_REVEAL, delay: open ? distance * WORD_STAGGER : 0 }}
+              >
+                <Link
+                  href={item.href}
+                  aria-current={isActive ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "relative block px-1 py-2 whitespace-nowrap transition min-[340px]:px-2 min-[400px]:px-2.5",
+                    isActive ? "text-accent" : "hover:text-accent",
+                  )}
+                >
+                  {item.label}
+                  {isActive ? (
+                    <span className="absolute inset-x-1 -bottom-px h-px bg-linear-to-r from-accent/0 via-accent/50 to-accent/0" />
+                  ) : null}
+                </Link>
+              </motion.li>
+            );
+          })}
+        </ul>
+      </motion.nav>
+
+      <motion.button
         type="button"
         aria-expanded={open}
-        aria-haspopup="dialog"
-        className={cn(
-          "pointer-events-auto flex items-center rounded-full bg-card px-4 py-2 text-sm font-medium text-foreground shadow-lg ring-1 shadow-foreground/5 ring-border transition dark:bg-muted dark:hover:ring-foreground/20",
-          trayMounted && "invisible",
-        )}
-        onClick={openMenu}
+        aria-controls={menuId}
+        aria-label={open ? "Close navigation" : "Open navigation"}
+        onClick={() => setOpen((value) => !value)}
+        animate={{ rotate: open ? 45 : 0 }}
+        transition={reduceMotion ? instant : BUTTON_TURN}
+        className="pointer-events-auto flex size-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-1 shadow-foreground/10 ring-foreground/10 transition-colors hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent min-[380px]:size-10"
       >
-        {currentPage}
-        <ChevronDownIcon className="ml-3 size-3 text-muted-foreground" />
-      </button>
-
-      <AnimatePresence onExitComplete={() => setTrayMounted(false)}>
-        {open && origin && target ? (
-          <>
-            <DialogOverlay key="backdrop" aria-label="Close menu" onClose={closeMenu} className="bg-transparent" />
-            <motion.div
-              key="tray"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby={titleId}
-              className="pointer-events-auto fixed z-50 overflow-hidden bg-card shadow-lg ring-1 shadow-foreground/5 ring-border dark:bg-muted"
-              initial={collapsed}
-              animate={{ ...target, borderRadius: TRAY_RADIUS }}
-              exit={collapsed}
-              transition={transition}
-            >
-              {/* El rótulo de la página queda sobre la misma superficie durante la transformación. */}
-              <motion.div
-                aria-hidden
-                className="pointer-events-none absolute inset-0 flex items-center justify-center text-sm font-medium text-foreground"
-                initial={{ opacity: 1 }}
-                animate={{ opacity: 0 }}
-                exit={{ opacity: 1 }}
-                transition={labelFade}
-              >
-                <span className="flex items-center">
-                  {currentPage}
-                  <ChevronDownIcon className="ml-3 size-3 text-muted-foreground" />
-                </span>
-              </motion.div>
-
-              <div ref={contentRef} className="p-8" style={{ width: target.width }}>
-                <motion.div
-                  initial={reduceMotion ? false : { opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={reduceMotion ? undefined : { opacity: 0 }}
-                  transition={{ ...labelFade, delay: reduceMotion ? 0 : 0.06 }}
-                >
-                  <div className="flex flex-row-reverse items-center justify-between">
-                    <button type="button" aria-label="Close menu" className="-m-1 p-1" onClick={closeMenu}>
-                      <XMarkIcon className="size-6 text-muted-foreground" />
-                    </button>
-                    <h2 id={titleId} className="text-sm font-medium text-muted-foreground">
-                      Navigation
-                    </h2>
-                  </div>
-                  <nav className="mt-6" aria-label="Mobile">
-                    <ul className="-my-2 divide-y divide-border text-base text-foreground">
-                      {NAV_ITEMS.map((item) => (
-                        <li key={item.href}>
-                          <Link href={item.href} className="block py-2" onClick={closeMenu}>
-                            {item.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  </nav>
-                </motion.div>
-              </div>
-            </motion.div>
-          </>
-        ) : null}
-      </AnimatePresence>
+        <PlusIcon aria-hidden="true" strokeWidth={2.5} className="size-5" />
+      </motion.button>
     </div>
   );
 }

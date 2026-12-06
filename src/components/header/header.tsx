@@ -192,7 +192,8 @@ export function Header() {
             style={{ position: cssPosition("--header-inner-position") }}
           >
             <div className="relative flex gap-4">
-              <div className="flex flex-1">
+              {/* se desvanece mientras el menú del móvil está abierto (lo cubriría) */}
+              <div data-header-start="" className="flex flex-1">
                 {!isHomePage ? (
                   <AvatarContainer data-avatar-frame="">
                     <Avatar />
