@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import * as THREE from "three";
 
+import { createAutoplay } from "@/components/ui/liquid-glass-carousel-utils/autoplay";
 import {
   CLICK_SLOP,
   ENTRY,
@@ -652,6 +653,14 @@ export function createCarousel(
   let running = true;
   let visible = true;
 
+  // avance automático, con el mismo deslizamiento que al pulsar una flecha
+  const autoplay = createAutoplay(performance.now());
+  function advanceIfDue(now: number) {
+    const hovering = pointerInside && lastPointerType === "mouse";
+    const paused = reduced || inputLocked() || dragging || pendingFocus !== null || hovering;
+    if (autoplay.due({ now, lastInput, paused, distance: target - scroll, velocity })) step(1);
+  }
+
   function tick() {
     if (!running) return;
     if (!visible || document.hidden) {
@@ -671,6 +680,7 @@ export function createCarousel(
     const follow =
       dragging && dragPointerType !== "mouse" ? MOTION.touchEase : snapped && !pendingFocus ? SNAP_EASE : EASE;
     scroll += (target - scroll) * follow;
+    advanceIfDue(performance.now());
 
     const ci = centerIndex(scroll);
     if (ci !== lastCenter) {
@@ -708,6 +718,8 @@ export function createCarousel(
 
   function startLoop() {
     if (!running || raf) return;
+    // al volver a la pestaña, la tarjeta actual cuenta su tiempo desde cero
+    autoplay.restart(performance.now());
     playVideos(uniqueSources, true);
     raf = requestAnimationFrame(tick);
   }
