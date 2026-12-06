@@ -33,18 +33,16 @@ function FeaturedService({ service }: { service: Service }) {
   );
 }
 
-/** Especialidades bajo la descripción, como cápsulas discretas del mismo ancho. */
+/** Especialidades bajo la descripción, como texto: dos filas de tres (tres de dos en el móvil). */
 function Specialties() {
   return (
-    // dos filas de tres (tres de dos en el móvil), todas del mismo ancho
-    <ul role="list" aria-label="Specialties" className="mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
+    <ul
+      role="list"
+      aria-label="Specialties"
+      className="mt-6 grid max-w-xl grid-cols-2 gap-x-5 gap-y-2 text-sm font-medium text-foreground/70 sm:grid-cols-3"
+    >
       {HERO.specialties.map((specialty) => (
-        <li
-          key={specialty}
-          className="rounded-full bg-card/60 px-3 py-1 text-center text-sm font-medium whitespace-nowrap text-foreground/80 ring-1 ring-border dark:bg-muted/40"
-        >
-          {specialty}
-        </li>
+        <li key={specialty}>{specialty}</li>
       ))}
     </ul>
   );
