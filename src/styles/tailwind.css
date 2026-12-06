@@ -262,3 +262,19 @@
     animation: none;
   }
 }
+
+/*
+ * Desplazamiento suave (components/smooth-scroll.tsx). Reglas de lenis/dist/lenis.css, sin la que cambia
+ * el alto de html y body: el portafolio mantiene su `h-full`.
+ */
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}

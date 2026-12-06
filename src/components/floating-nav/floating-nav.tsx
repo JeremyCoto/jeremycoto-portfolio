@@ -56,7 +56,11 @@ export function FloatingNav() {
   );
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center">
+    <div
+      // la barra y sus paneles tienen su propio scroll: el desplazamiento suave de la página no los toca
+      data-lenis-prevent
+      className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center"
+    >
       <ExpandableTabs
         items={items}
         value={openItem}

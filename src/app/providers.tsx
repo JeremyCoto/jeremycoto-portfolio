@@ -4,6 +4,8 @@ import { createContext, useEffect, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { ThemeProvider, useTheme } from "next-themes";
 
+import { SmoothScroll } from "@/components/smooth-scroll";
+
 /** Si el usuario elige el mismo tema que el sistema, vuelve a "system". */
 function ThemeWatcher() {
   const { resolvedTheme, setTheme } = useTheme();
@@ -40,6 +42,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <AppContext.Provider value={{ previousPathname }}>
       <ThemeProvider attribute="class" disableTransitionOnChange>
         <ThemeWatcher />
+        <SmoothScroll />
         {children}
       </ThemeProvider>
     </AppContext.Provider>
