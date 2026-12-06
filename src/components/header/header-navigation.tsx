@@ -1,11 +1,11 @@
 "use client";
 
-import { usePathname } from "next/navigation";
 import { useTheme } from "next-themes";
 import { useSyncExternalStore } from "react";
 
 import { isNavActive } from "@/components/header/current-page";
 import { LiquidNavbar, type LiquidNavItem } from "@/components/ui/liquid-glass-navbar";
+import { useOptimisticPathname } from "@/hooks/use-optimistic-pathname";
 import { NAV_ITEMS } from "@/content/site";
 import { cn } from "@/lib/utils";
 
@@ -22,7 +22,8 @@ const BUBBLE_TINT = 0.16;
  * Liquid Glass Navbar bajo la sección actual. En el inicio ninguna sección está activa y no hay burbuja.
  */
 export function HeaderNavigation({ className }: { className?: string }) {
-  const pathname = usePathname();
+  // la burbuja salta a la sección tocada al instante, sin esperar a que cargue la página
+  const [pathname, select] = useOptimisticPathname();
   const { resolvedTheme } = useTheme();
   // el servidor no conoce el tema: el tono oscuro se aplica ya montado (como en ThemeToggle)
   const mounted = useSyncExternalStore(
@@ -35,6 +36,9 @@ export function HeaderNavigation({ className }: { className?: string }) {
     <LiquidNavbar
       items={ITEMS}
       active={ITEMS.findIndex((item) => item.href && isNavActive(pathname, item.href))}
+      onChange={(_, item) => {
+        if (item.href) select(item.href);
+      }}
       tone={mounted && resolvedTheme === "dark" ? "dark" : "light"}
       variant="classic"
       compact={false}

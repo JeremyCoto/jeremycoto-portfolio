@@ -9,6 +9,7 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { DialogOverlay } from "@/components/dialog";
 import { currentPageLabel, isNavActive } from "@/components/header/current-page";
 import { NAV_ITEMS } from "@/content/site";
+import { useOptimisticPathname } from "@/hooks/use-optimistic-pathname";
 import { bouncy, contentFade, motionTransition } from "@/lib/transitions";
 import { cn } from "@/lib/utils";
 
@@ -31,7 +32,9 @@ const TRAY_SPRING = bouncy({ duration: 0.34, extraBounce: -0.2 });
  */
 export function MobileNavigation({ className }: { className?: string }) {
   const pathname = usePathname();
-  const currentPage = currentPageLabel(pathname);
+  // el rótulo muestra la sección tocada al instante, sin esperar a que cargue la página
+  const [shownPathname, selectPath] = useOptimisticPathname();
+  const currentPage = currentPageLabel(shownPathname);
   const reduceMotion = useReducedMotion();
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -173,16 +176,21 @@ export function MobileNavigation({ className }: { className?: string }) {
                   <nav className="mt-6" aria-label="Mobile">
                     <ul className="-my-2 divide-y divide-border text-base text-foreground">
                       {NAV_ITEMS.map((item) => {
-                        const isActive = isNavActive(pathname, item.href);
+                        const isActive = isNavActive(shownPathname, item.href);
                         return (
                           <li key={item.href}>
                             <Link
                               href={item.href}
                               aria-current={isActive ? "page" : undefined}
-                              className={cn("block py-2", isActive && "text-accent")}
-                              onClick={closeMenu}
+                              className={cn("relative block py-2", isActive && "text-accent")}
+                              onClick={() => {
+                                selectPath(item.href);
+                                closeMenu();
+                              }}
                             >
-                              {item.label}
+                              {/* la burbuja del menú de escritorio, en versión muy sutil */}
+                              {isActive ? <span aria-hidden="true" className="menu-bubble" /> : null}
+                              <span className="relative">{item.label}</span>
                             </Link>
                           </li>
                         );
