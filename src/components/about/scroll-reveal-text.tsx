@@ -8,10 +8,14 @@ import { REVEAL_FROM_OPACITY, revealRanges } from "@/lib/scroll-reveal";
 /** Igual que el About actual: empieza con el bloque al 60 % de la pantalla y termina con su final al 30 %. */
 const OFFSET: ["start 0.6", "end 0.3"] = ["start 0.6", "end 0.3"];
 
+/** Recorrido máximo del scroll; se mide al cambiar el tamaño, no en cada evento de scroll. */
+function measureMaxScroll(): number {
+  return document.documentElement.scrollHeight - window.innerHeight;
+}
+
 /** Progreso de la página (0–1); 1 si no hay scroll. Garantiza el texto completo al llegar al final. */
-function pageProgress(): number {
-  const max = document.documentElement.scrollHeight - window.innerHeight;
-  return max > 0 ? window.scrollY / max : 1;
+function pageProgress(maxScroll: number): number {
+  return maxScroll > 0 ? window.scrollY / maxScroll : 1;
 }
 
 interface ScrollRevealTextProps {
@@ -28,9 +32,25 @@ export function ScrollRevealText({ paragraphs, className }: ScrollRevealTextProp
   const reduceMotion = useReducedMotion();
   const ranges = useMemo(() => revealRanges(paragraphs), [paragraphs]);
   const { scrollYProgress } = useScroll({ target: ref, offset: OFFSET });
+  // leer scrollHeight justo después de escribir --reveal obligaba a recalcular el diseño en cada scroll
+  const maxScroll = useRef(0);
+
+  useEffect(() => {
+    const update = () => {
+      maxScroll.current = measureMaxScroll();
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(document.documentElement);
+    window.addEventListener("resize", update);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   const apply = (progress: number) => {
-    const value = reduceMotion ? 1 : Math.max(progress, pageProgress());
+    const value = reduceMotion ? 1 : Math.max(progress, pageProgress(maxScroll.current));
     ref.current?.style.setProperty("--reveal", value.toFixed(4));
   };
 
