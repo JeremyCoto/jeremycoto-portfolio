@@ -4,7 +4,7 @@
  * FAQ Auto Accordion — adaptado de Ruixen UI (faq-auto-accordion).
  * Barra que viaja entre preguntas con layoutId, altura con resorte, revelado de
  * desenfocado a nítido y barra de progreso del avance automático.
- * Cambios: pausa con foco de teclado, fuera de pantalla y con movimiento reducido; barra de progreso
+ * Cambios: pausa con foco de teclado, fuera de pantalla y con movimiento reducido (el ratón no la pausa); barra de progreso
  * con los colores de Apple, a juego con los separadores de Services;
  * keyframes en tailwind.css; ids accesibles por pregunta.
  */
@@ -43,12 +43,12 @@ export function FAQAutoAccordion({
   const isInView = useInView(sectionRef, { amount: 0.3 });
   const reduceMotion = useReducedMotion();
   const [active, setActive] = useState<number | null>(0);
-  const [hovered, setHovered] = useState(false);
   const [keyboardFocus, setKeyboardFocus] = useState(false);
   const [cycleKey, setCycleKey] = useState(0);
 
   const autoEnabled = autoInterval > 0 && !reduceMotion && items.length > 1;
-  const paused = hovered || keyboardFocus || !isInView;
+  // el ratón no lo pausa: la línea sigue su ciclo; solo el teclado (para leer) y estar fuera de pantalla
+  const paused = keyboardFocus || !isInView;
 
   // Avance automático: solo si está visible, sin interacción y con movimiento permitido.
   useEffect(() => {
@@ -69,11 +69,6 @@ export function FAQAutoAccordion({
     <section
       ref={sectionRef}
       className={cn("py-16 md:py-24", className)}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => {
-        setHovered(false);
-        setCycleKey((key) => key + 1);
-      }}
       onFocusCapture={(event) => {
         // Solo el foco de teclado pausa: un clic deja el botón enfocado y no debe detener el avance.
         if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) setKeyboardFocus(true);
