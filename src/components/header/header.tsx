@@ -199,14 +199,14 @@ export function Header() {
                   </AvatarContainer>
                 ) : null}
               </div>
-              <div className="flex flex-1 justify-center">
+              <div className="flex flex-1 justify-end md:justify-center">
                 <MobileNavigation className="pointer-events-auto md:hidden" />
                 {/* contenedor aparte: los estilos propios de la barra no ceden ante max-md:hidden */}
                 <div className="pointer-events-auto max-md:hidden">
                   <HeaderNavigation />
                 </div>
               </div>
-              <div className="flex flex-1 justify-end">
+              <div className="flex justify-end md:flex-1">
                 <div className="pointer-events-auto">
                   <ThemeToggle />
                 </div>

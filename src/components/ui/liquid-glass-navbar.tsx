@@ -535,23 +535,38 @@ export function LiquidNavbar({
   }, [draw, step]);
 
   /* ---- layout ---- */
+  /** El lienzo del agua cubre la cápsula y su margen; sin esto el navegador lo deja en 300 × 150. */
+  const sizeCanvas = React.useCallback(() => {
+    const s = st.current;
+    const cv = canvasRef.current;
+    if (!cv) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = s.w + PAD * 2,
+      Hh = s.h + PAD * 2;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) {
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(Hh * dpr);
+      cv.style.width = `${W}px`;
+      cv.style.height = `${Hh}px`;
+    }
+  }, []);
+
   const measure = React.useCallback(() => {
     const nav = navRef.current;
+    if (!nav) return;
     const el = itemRefs.current[current];
     const s = st.current;
-    if (nav && !el) {
-      // sin sección activa: la burbuja desaparece y, al elegir una, aparece ya en su sitio
+    s.w = nav.offsetWidth;
+    s.h = nav.offsetHeight;
+    sizeCanvas();
+    if (!el) {
+      // sin sección activa: no hay burbuja y, al elegir una, aparece ya en su sitio
       s.none = true;
       s.ready = false;
-      s.w = nav.offsetWidth;
-      s.h = nav.offsetHeight;
       loop();
       return;
     }
-    if (!nav || !el) return;
     s.none = false;
-    s.w = nav.offsetWidth;
-    s.h = nav.offsetHeight;
     const T = s.t;
     T.r = el.offsetHeight / 2;
     T.q = Math.max(0, el.offsetWidth / 2 - T.r);
@@ -568,20 +583,8 @@ export function LiquidNavbar({
       s.split = false;
     }
     T.x = nx;
-    const cv = canvasRef.current;
-    if (cv) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const W = s.w + PAD * 2,
-        Hh = s.h + PAD * 2;
-      if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(Hh * dpr)) {
-        cv.width = Math.round(W * dpr);
-        cv.height = Math.round(Hh * dpr);
-        cv.style.width = `${W}px`;
-        cv.style.height = `${Hh}px`;
-      }
-    }
     loop();
-  }, [current, loop]);
+  }, [current, loop, sizeCanvas]);
 
   React.useEffect(() => {
     const s = st.current;
@@ -593,8 +596,14 @@ export function LiquidNavbar({
       s.glc = null;
       if (nav) nav.dataset.gl = "off";
     };
-    s.glc = cv ? initGL(cv) : null;
-    if (!s.glc) fallBack();
+    // el agua se crea la primera vez que la barra se ve: oculta (p. ej. en el móvil) no gasta GPU
+    let glTried = false;
+    const ensureGL = () => {
+      if (glTried) return;
+      glTried = true;
+      s.glc = cv ? initGL(cv) : null;
+      if (!s.glc) fallBack();
+    };
     const lost = (e: Event) => {
       e.preventDefault();
       fallBack();
@@ -602,12 +611,14 @@ export function LiquidNavbar({
     cv?.addEventListener("webglcontextlost", lost);
     const io = new IntersectionObserver(([e]) => {
       s.visible = e?.isIntersecting ?? true;
-      if (s.visible) loop();
+      if (!s.visible) return;
+      ensureGL();
+      loop();
     });
     if (nav) io.observe(nav);
     const vis = () => {
-      s.visible = document.visibilityState === "visible";
-      if (s.visible) loop();
+      // volver a la pestaña solo reanuda el agua si la barra ya se estaba viendo
+      if (document.visibilityState === "visible" && glTried) loop();
     };
     document.addEventListener("visibilitychange", vis);
     return () => {
