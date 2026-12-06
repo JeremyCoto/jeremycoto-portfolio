@@ -288,15 +288,3 @@
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
-
-/*
- * Menú del móvil abierto (components/header/mobile-navigation.tsx): el avatar de la izquierda se desvanece.
- * Al cerrar vuelve al instante, para no atenuar la transición del avatar entre páginas.
- */
-@media (width < 48rem) {
-  html[data-mobile-nav="open"] [data-header-start] {
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 300ms ease-out;
-  }
-}

@@ -8,8 +8,7 @@ import { useContext, useEffect, useRef, type ComponentPropsWithoutRef, type CSSP
 import { AppContext } from "@/app/providers";
 import { Container } from "@/components/container";
 import { AvatarRecorder } from "@/components/header/avatar-recorder";
-import { DesktopNavigation } from "@/components/header/desktop-navigation";
-import { MobileNavigation } from "@/components/header/mobile-navigation";
+import { HeaderNavigation } from "@/components/header/header-navigation";
 import { ThemeToggle } from "@/components/header/theme-toggle";
 import { PageEnter } from "@/components/page-enter";
 import { SITE } from "@/content/site";
@@ -192,8 +191,7 @@ export function Header() {
             style={{ position: cssPosition("--header-inner-position") }}
           >
             <div className="relative flex gap-4">
-              {/* se desvanece mientras el menú del móvil está abierto (lo cubriría) */}
-              <div data-header-start="" className="flex flex-1">
+              <div className="flex flex-1">
                 {!isHomePage ? (
                   <AvatarContainer data-avatar-frame="">
                     <Avatar />
@@ -201,8 +199,7 @@ export function Header() {
                 ) : null}
               </div>
               <div className="flex flex-1 justify-end md:justify-center">
-                <MobileNavigation className="pointer-events-auto md:hidden" />
-                <DesktopNavigation className="pointer-events-auto hidden md:block" />
+                <HeaderNavigation className="pointer-events-auto" />
               </div>
               <div className="flex justify-end md:flex-1">
                 <div className="pointer-events-auto">
