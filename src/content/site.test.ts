@@ -24,6 +24,16 @@ describe("site", () => {
 describe("hero", () => {
   it("leads with scalable software and AI", () => {
     expect(HERO.title).toBe("Building Scalable Software & AI Solutions.");
-    expect(`${HERO.intro} ${HERO.supporting}`).toMatch(/scalable/i);
+    expect(HERO.intro).toMatch(/scalable/i);
+    // la descripción cabe en unas cuatro líneas
+    expect(HERO.intro.length).toBeLessThanOrEqual(190);
+    expect(HERO.specialties).toEqual([
+      "Web Design & UX/UI",
+      "Frontend Development",
+      "AI Engineering",
+      "API Integrations",
+      "Scalable Architecture",
+      "AI-Powered Solutions",
+    ]);
   });
 });

@@ -33,20 +33,20 @@ function FeaturedService({ service }: { service: Service }) {
   );
 }
 
-/** Los servicios como texto enlazado: comunican qué construye sin poner el framework al frente. */
-function ServiceLinks() {
+/** Especialidades bajo la descripción, como cápsulas discretas del mismo ancho. */
+function Specialties() {
   return (
-    <nav aria-label="Services" className="mt-6">
-      <ul role="list" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium">
-        {SERVICES.map((service) => (
-          <li key={service.slug}>
-            <Link href={serviceHref(service.slug)} className="text-foreground/70 transition hover:text-accent">
-              {service.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </nav>
+    // dos filas de tres (tres de dos en el móvil), todas del mismo ancho
+    <ul role="list" aria-label="Specialties" className="mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-3">
+      {HERO.specialties.map((specialty) => (
+        <li
+          key={specialty}
+          className="rounded-full bg-card/60 px-3 py-1 text-center text-sm font-medium whitespace-nowrap text-foreground/80 ring-1 ring-border dark:bg-muted/40"
+        >
+          {specialty}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -58,10 +58,8 @@ export default function Home() {
           <h1 className="text-4xl font-semibold tracking-tight text-pretty text-foreground sm:text-5xl">
             {HERO.title}
           </h1>
-          <p className="mt-6 text-base text-pretty text-muted-foreground">
-            {HERO.intro} {HERO.supporting}
-          </p>
-          <ServiceLinks />
+          <p className="mt-6 text-base text-pretty text-muted-foreground">{HERO.intro}</p>
+          <Specialties />
           <SocialIconRow />
         </PageEnter>
       </Container>

@@ -72,13 +72,20 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/gear", label: "Gear" },
 ];
 
-/** Presentación profesional del hero (texto indicado por Jeremy). */
+/** Presentación del hero: corta y al punto (texto indicado por Jeremy). */
 export const HERO = {
   title: "Building Scalable Software & AI Solutions.",
   intro:
-    "I’m Jeremy Coto, an independent AI Software Developer from Costa Rica. I build software that is ready to grow and AI solutions that solve real problems – from websites and MVPs to SaaS products, automation systems and AI integrations.",
-  supporting:
-    "Scalable means typed code, validated inputs, rules enforced in the database and a structure a team can maintain, so a product keeps working as users and data grow. AI goes where it adds real value – assistants, automated workflows and structured data – with validation and rate limits in place.",
+    "I’m Jeremy Coto, an independent AI Software Developer from Costa Rica. I build websites, SaaS products and AI solutions that solve real problems – fast, scalable and ready to grow.",
+  /** Especialidades bajo la descripción. */
+  specialties: [
+    "Web Design & UX/UI",
+    "Frontend Development",
+    "AI Engineering",
+    "API Integrations",
+    "Scalable Architecture",
+    "AI-Powered Solutions",
+  ],
 } as const;
 
 /** Experiencia profesional: solo la que figura en el sitio actual (sin empresas ni clientes). */
