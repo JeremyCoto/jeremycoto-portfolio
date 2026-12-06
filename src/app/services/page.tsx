@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 
 import { ServiceList } from "@/components/services/service-list";
 import { ServicesFaq } from "@/components/services/services-faq";
+import { ServicesHello } from "@/components/services/services-hello";
 import { SimpleLayout } from "@/components/simple-layout";
 import { SERVICES, SERVICES_INTRO } from "@/content/services";
 import { mailtoHref } from "@/content/site";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <SimpleLayout
+      lead={<ServicesHello />}
       title={HERO_TITLE}
       intro={
         <>
