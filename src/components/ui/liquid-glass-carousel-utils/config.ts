@@ -112,7 +112,7 @@ export const MOTION = {
 
 /** Avance automático: cada tarjeta se queda quieta este tiempo al llegar al centro antes de pasar a la siguiente. */
 export const AUTOPLAY = {
-  holdMs: 2500,
+  holdMs: 1500,
   /**
    * Distancia (px) a la que la tarjeta ya se ve detenida: el ajuste suave recorre el último tramo muy despacio,
    * y esperar a que llegue a 0 alargaría la pausa sin que se note.
