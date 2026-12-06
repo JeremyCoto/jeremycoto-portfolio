@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { Inter } from "next/font/google";
 
@@ -6,6 +6,7 @@ import { Providers } from "@/app/providers";
 import { Layout } from "@/components/layout";
 import { SITE } from "@/content/site";
 import { SITE_URL } from "@/lib/site-url";
+import { THEME_COLORS } from "@/lib/theme-color";
 
 import "@/styles/tailwind.css";
 
@@ -23,6 +24,14 @@ export const metadata: Metadata = {
     locale: "en_US",
     type: "website",
   },
+};
+
+/** Color de la ventana antes de que cargue JavaScript: sigue al sistema; luego ThemeColorSync usa el tema elegido. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: THEME_COLORS.light },
+    { media: "(prefers-color-scheme: dark)", color: THEME_COLORS.dark },
+  ],
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

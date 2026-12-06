@@ -94,6 +94,12 @@
   /* Al navegar con teclado, el elemento enfocado no queda bajo la barra flotante. */
   html {
     scroll-padding-bottom: 6rem;
+    /* el mismo fondo que body: es el que se ve al estirar la página (p. ej. al tirar para recargar en el móvil) */
+    background-color: var(--color-white);
+  }
+
+  html.dark {
+    background-color: var(--color-black);
   }
 
   * {
