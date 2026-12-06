@@ -4,12 +4,14 @@
  * FAQ Auto Accordion — adaptado de Ruixen UI (faq-auto-accordion).
  * Barra que viaja entre preguntas con layoutId, altura con resorte, revelado de
  * desenfocado a nítido y barra de progreso del avance automático.
- * Cambios: pausa con foco de teclado, fuera de pantalla y con movimiento reducido;
+ * Cambios: pausa con foco de teclado, fuera de pantalla y con movimiento reducido; barra de progreso
+ * con los colores de Apple, a juego con los separadores de Services;
  * keyframes en tailwind.css; ids accesibles por pregunta.
  */
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { AnimatePresence, LayoutGroup, motion, useInView, useReducedMotion } from "motion/react";
 
+import { spectrumColor } from "@/lib/apple-spectrum";
 import { cn } from "@/lib/utils";
 
 export interface FAQItem {
@@ -159,13 +161,18 @@ export function FAQAutoAccordion({
 
                         {autoEnabled ? (
                           <div className="mr-2 mb-3 ml-[19px] h-px overflow-hidden rounded-full bg-foreground/[0.06]">
+                            {/* misma línea de color que los separadores de Services, un par de colores por pregunta */}
                             <div
                               key={`bar-${index}-${cycleKey}`}
-                              className="faq-auto-bar h-full origin-left scale-x-0 rounded-full bg-foreground/15"
-                              style={{
-                                animationDuration: `${autoInterval}s`,
-                                animationPlayState: paused ? "paused" : "running",
-                              }}
+                              className="faq-auto-bar h-full origin-left rounded-full bg-linear-to-r from-(--faq-from) via-(--faq-to) to-transparent"
+                              style={
+                                {
+                                  "--faq-from": spectrumColor(index),
+                                  "--faq-to": spectrumColor(index + 1),
+                                  animationDuration: `${autoInterval}s`,
+                                  animationPlayState: paused ? "paused" : "running",
+                                } as CSSProperties
+                              }
                             />
                           </div>
                         ) : null}

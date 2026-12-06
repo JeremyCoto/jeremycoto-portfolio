@@ -124,16 +124,20 @@
 }
 
 /* Barra de progreso del avance automático del FAQ. */
+/* Se anima `scale` (no `transform`): es la propiedad que usa Tailwind v4 para escalar. */
 @keyframes faq-auto-bar {
+  from {
+    scale: 0 1;
+  }
   to {
-    transform: scaleX(1);
+    scale: 1 1;
   }
 }
 
 .faq-auto-bar {
   animation-name: faq-auto-bar;
   animation-timing-function: linear;
-  animation-fill-mode: forwards;
+  animation-fill-mode: both;
 }
 
 /* Texto del About que se revela con el scroll (ver components/about/scroll-reveal-text.tsx). */
