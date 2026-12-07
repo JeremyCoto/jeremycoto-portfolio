@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 
+import { Container } from "@/components/container";
+import { PageEnter } from "@/components/page-enter";
 import { ServiceList } from "@/components/services/service-list";
 import { ServicesFaq } from "@/components/services/services-faq";
-import { ServicesHello } from "@/components/services/services-hello";
-import { SimpleLayout } from "@/components/simple-layout";
+import { ServicesHero } from "@/components/services/services-hero";
 import { SERVICES, SERVICES_INTRO } from "@/content/services";
-import { mailtoHref } from "@/content/site";
 
 const HERO_TITLE = "What I build, and how I approach it.";
 
@@ -16,21 +16,18 @@ export const metadata: Metadata = {
 
 export default function Services() {
   return (
-    <SimpleLayout
-      lead={<ServicesHello />}
-      title={HERO_TITLE}
-      intro={
-        <>
-          {SERVICES_INTRO} Have one in mind?{" "}
-          <a href={mailtoHref()} className="link-underline">
-            Send me an email
-          </a>
-          .
-        </>
-      }
-    >
-      <ServiceList services={SERVICES} />
-      <ServicesFaq />
-    </SimpleLayout>
+    <>
+      <div className="overflow-x-clip">
+        <ServicesHero title={HERO_TITLE} intro={SERVICES_INTRO} />
+      </div>
+      <Container className="mt-16 sm:mt-24">
+        <PageEnter index={1}>
+          <div id="services-list" className="scroll-mt-28">
+            <ServiceList services={SERVICES} />
+          </div>
+          <ServicesFaq />
+        </PageEnter>
+      </Container>
+    </>
   );
 }

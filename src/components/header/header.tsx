@@ -8,20 +8,21 @@ import { useContext, useEffect, useRef, type ComponentPropsWithoutRef, type CSSP
 import { AppContext } from "@/app/providers";
 import { Container } from "@/components/container";
 import { AvatarRecorder } from "@/components/header/avatar-recorder";
-import { HeaderNavigation } from "@/components/header/header-navigation";
-import { MobileNavigation } from "@/components/header/mobile-navigation";
+import { IslandNavigation } from "@/components/header/island-navigation";
 import { ThemeToggle } from "@/components/header/theme-toggle";
 import { PageEnter } from "@/components/page-enter";
-import { SITE } from "@/content/site";
+import { HERO, SITE } from "@/content/site";
 import { useAvatarFlight } from "@/hooks/use-avatar-flight";
 import avatarImage from "@/images/photos/avatar.jpg";
 import { cn } from "@/lib/utils";
 
-/** Escala final del avatar grande (64 px → 36 px) y desplazamiento en rem. */
-const AVATAR_TO_SCALE = 36 / 64;
+/** Escala final del avatar grande (76 px → 36 px) y desplazamiento en rem. */
+const AVATAR_TO_SCALE = 36 / 76;
 const AVATAR_TO_X = 2 / 16;
 /** Píxeles de scroll hacia arriba antes de volver a mostrar la cabecera. */
 const UP_DELAY = 64;
+/** Parte del recorrido de la foto en la que el nombre termina de desvanecerse. */
+const NAME_FADE = 0.6;
 
 function clamp(value: number, a: number, b: number): number {
   return Math.min(Math.max(value, Math.min(a, b)), Math.max(a, b));
@@ -68,10 +69,31 @@ function Avatar({
         // Mismo archivo en los dos tamaños y sin esperar a decodificarlo: la foto no parpadea al cambiar.
         sizes="4rem"
         decoding="sync"
-        className={cn("rounded-full bg-muted object-cover", large ? "h-16 w-16" : "h-9 w-9")}
+        className={cn("rounded-full bg-muted object-cover", large ? "size-19" : "h-9 w-9")}
         priority
       />
     </Link>
+  );
+}
+
+/** Nombre y frases que rotan junto a la foto del inicio, como en el portafolio de Elias (sin aro de color). */
+function HeroIdentity() {
+  return (
+    <div
+      className="pointer-events-none absolute top-3 left-[6.125rem] flex h-19 flex-col justify-center"
+      // se desvanece mientras la foto sube a la cabecera
+      style={{ opacity: "var(--hero-id-opacity, 1)" }}
+    >
+      <p className="text-[1.3125rem] leading-tight font-medium tracking-[-0.02em] text-foreground">{SITE.name}</p>
+      <p className="hero-role mt-0.5 text-[0.96875rem] text-muted-foreground" aria-label={HERO.roles.join(", ")}>
+        <span className="hero-roll" aria-hidden="true">
+          {/* la primera se repite al final: el bucle vuelve al inicio sin salto */}
+          {[...HERO.roles, HERO.roles[0]].map((role, index) => (
+            <span key={`${role}-${index}`}>{role}</span>
+          ))}
+        </span>
+      </p>
+    </div>
   );
 }
 
@@ -127,6 +149,7 @@ function useHeaderScroll(isHomePage: boolean) {
       const borderX = (x - AVATAR_TO_X) * borderScale;
       root.setProperty("--avatar-border-transform", `translate3d(${borderX}rem, 0, 0) scale(${borderScale})`);
       root.setProperty("--avatar-border-opacity", scale === AVATAR_TO_SCALE ? "1" : "0");
+      root.setProperty("--hero-id-opacity", String(clamp(1 - window.scrollY / (downDelay * NAME_FADE), 0, 1)));
     }
 
     function update() {
@@ -178,9 +201,10 @@ export function Header() {
                   />
                   <Avatar
                     large
-                    className="block h-16 w-16 origin-left"
+                    className="block size-19 origin-left"
                     style={{ transform: "var(--avatar-image-transform)" }}
                   />
+                  <HeroIdentity />
                 </PageEnter>
               </div>
             </Container>
@@ -199,14 +223,8 @@ export function Header() {
                   </AvatarContainer>
                 ) : null}
               </div>
-              <div className="flex flex-1 justify-end md:justify-center">
-                <MobileNavigation className="pointer-events-auto md:hidden" />
-                {/* contenedor aparte: los estilos propios de la barra no ceden ante max-md:hidden */}
-                <div className="pointer-events-auto max-md:hidden">
-                  <HeaderNavigation />
-                </div>
-              </div>
-              <div className="flex justify-end md:flex-1">
+              {/* el centro queda libre: ahí flota el menú isla */}
+              <div className="flex flex-1 justify-end">
                 <div className="pointer-events-auto">
                   <ThemeToggle />
                 </div>
@@ -215,6 +233,10 @@ export function Header() {
           </Container>
         </div>
       </header>
+      {/* la isla siempre está a la vista, también mientras la cabecera se oculta al bajar */}
+      <div className="isl-wrap">
+        <IslandNavigation />
+      </div>
       {isHomePage ? <div className="flex-none" style={{ height: "var(--content-offset)" }} /> : null}
     </>
   );

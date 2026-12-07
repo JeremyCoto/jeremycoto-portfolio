@@ -4,15 +4,24 @@ import { usePathname } from "next/navigation";
 import { useCallback, useMemo, useState } from "react";
 
 import { ContactPanel } from "@/components/floating-nav/contact-panel";
-import { ChartSplineIcon, HouseIcon, InboxIcon, PackageOpenIcon } from "@/components/floating-nav/nav-icons";
+import { ChatGptIcon, CommandLineIcon, HouseIcon, InboxIcon } from "@/components/floating-nav/nav-icons";
 import { NowPanel } from "@/components/floating-nav/now-panel";
-import { ProjectsPanel, usePreloadProjectsCarousel } from "@/components/floating-nav/projects-panel";
 import { SocialPanel } from "@/components/floating-nav/social-panel";
 import { GitHubIcon } from "@/components/social-icons";
 import { ExpandableTabs, type ExpandableTabsItem } from "@/components/ui/be-ui-expandable-tabs";
+import { PROJECTS_PATH } from "@/content/projects";
 import { cn } from "@/lib/utils";
 
 const HOME_PATH = "/";
+
+/** Borde y brillo de cada botón al pasar el ratón: los pares de Gradient Menu, con los colores de Apple. */
+const GLOWS = {
+  home: ["#0a84ff", "#64d2ff"],
+  contact: ["#5e5ce6", "#bf5af2"],
+  social: ["#30d158", "#64d2ff"],
+  projects: ["#ff9f0a", "#ff375f"],
+  now: ["#bf5af2", "#ff375f"],
+} as const;
 
 /** Barra flotante inferior, visible en todas las páginas. */
 export function FloatingNav() {
@@ -20,7 +29,6 @@ export function FloatingNav() {
   const [openItem, setOpenItem] = useState<string | null>(null);
   const [pathnameWhenOpen, setPathnameWhenOpen] = useState(pathname);
   const close = useCallback(() => setOpenItem(null), []);
-  usePreloadProjectsCarousel();
 
   // Cerrar al cambiar de ruta (patrón de estado derivado de React).
   if (pathnameWhenOpen !== pathname) {
@@ -34,21 +42,37 @@ export function FloatingNav() {
         id: "home",
         label: "Home",
         icon: <HouseIcon className="size-4" />,
+        glow: GLOWS.home,
         href: HOME_PATH,
         isCurrent: pathname === HOME_PATH,
       },
-      { id: "contact", label: "Contact", icon: <InboxIcon className="size-4" />, content: <ContactPanel /> },
+      {
+        id: "contact",
+        label: "Contact",
+        icon: <InboxIcon className="size-4" />,
+        glow: GLOWS.contact,
+        content: <ContactPanel />,
+      },
       {
         id: "social",
         label: "Social",
         icon: <GitHubIcon className="size-4 fill-current" />,
+        glow: GLOWS.social,
         content: <SocialPanel />,
       },
-      { id: "projects", label: "Projects", icon: <PackageOpenIcon className="size-4" />, content: <ProjectsPanel /> },
+      {
+        id: "projects",
+        label: "Projects",
+        icon: <CommandLineIcon className="size-4" />,
+        glow: GLOWS.projects,
+        href: PROJECTS_PATH,
+        isCurrent: pathname === PROJECTS_PATH,
+      },
       {
         id: "now",
         label: "Now",
-        icon: <ChartSplineIcon className="size-4" />,
+        icon: <ChatGptIcon className="size-4" />,
+        glow: GLOWS.now,
         content: <NowPanel onNavigate={close} />,
       },
     ],

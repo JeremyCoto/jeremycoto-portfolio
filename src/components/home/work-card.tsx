@@ -1,6 +1,7 @@
 import { BriefcaseIcon } from "@heroicons/react/24/outline";
 
 import { Button } from "@/components/button";
+import { Widget } from "@/components/home/widget";
 import { WORK, mailtoHref, type Role } from "@/content/site";
 
 function RoleItem({ role }: { role: Role }) {
@@ -26,19 +27,19 @@ function RoleItem({ role }: { role: Role }) {
 /** Tarjeta "Work": solo la experiencia que figura en el sitio actual. */
 export function WorkCard() {
   return (
-    <div className="rounded-2xl border border-border p-6">
+    <Widget className="flex flex-col">
       <h2 className="flex text-sm font-semibold text-foreground">
         <BriefcaseIcon className="size-6 flex-none text-muted-foreground" />
         <span className="ml-3">Work</span>
       </h2>
-      <ol className="mt-6 space-y-4">
+      <ol className="mt-6 mb-6 space-y-4">
         {WORK.map((role) => (
           <RoleItem key={`${role.company}-${role.start}`} role={role} />
         ))}
       </ol>
-      <Button href={mailtoHref()} variant="secondary" className="mt-6 w-full">
+      <Button href={mailtoHref()} variant="secondary" className="mt-auto w-full">
         Send an email
       </Button>
-    </div>
+    </Widget>
   );
 }

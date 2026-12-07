@@ -1,4 +1,6 @@
 @import "tailwindcss";
+@import "./island.css";
+@import "./showcase.css";
 
 /* La investigación (incluido el código de la referencia) no forma parte del sitio. */
 @source not "../../research";
@@ -290,41 +292,133 @@
 }
 
 /*
- * Burbuja sutil de la sección actual en el menú del móvil (components/header/mobile-navigation.tsx):
- * la gota de cristal del menú de escritorio, sin WebGL, con un borde tenue de los colores de Apple.
+ * Frases que rotan junto a la foto del inicio (components/header/header.tsx): cinco frases y la primera repetida,
+ * con la curva del portafolio de Elias. Cada frase se queda 2,3 s y sube en 0,6 s.
  */
-.menu-bubble {
-  position: absolute;
-  inset: 1px -14px;
-  border-radius: 999px;
-  pointer-events: none;
-  background:
-    radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / 0.7), rgb(255 255 255 / 0) 55%), rgb(255 255 255 / 0.35);
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.9),
-    inset 0 -2px 6px rgb(0 162 255 / 0.12),
-    0 4px 12px -6px rgb(0 70 140 / 0.25);
+.hero-role {
+  height: 1.5em;
+  overflow: hidden;
+  line-height: 1.5em;
 }
-.menu-bubble::before {
-  content: "";
+.hero-roll {
+  display: flex;
+  flex-direction: column;
+  animation: hero-roll 14.5s cubic-bezier(0.7, 0, 0.2, 1) infinite;
+}
+.hero-roll > span {
+  display: block;
+  height: 1.5em;
+  white-space: nowrap;
+}
+@keyframes hero-roll {
+  0%,
+  16% {
+    translate: 0 0;
+  }
+  20%,
+  36% {
+    translate: 0 -1.5em;
+  }
+  40%,
+  56% {
+    translate: 0 -3em;
+  }
+  60%,
+  76% {
+    translate: 0 -4.5em;
+  }
+  80%,
+  96% {
+    translate: 0 -6em;
+  }
+  100% {
+    translate: 0 -7.5em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-roll {
+    animation: none;
+  }
+}
+
+/*
+ * Barra inferior (components/ui/be-ui-expandable-tabs.tsx): al pasar el ratón, el borde y un brillo suave toman
+ * los dos colores del botón, como Gradient Menu; el fondo sigue siendo el del tema.
+ */
+.tab-ring {
   position: absolute;
   inset: 0;
-  padding: 1px;
+  padding: 1.5px;
   border-radius: inherit;
-  background: linear-gradient(90deg, #0a84ff, #5e5ce6, #bf5af2, #ff375f, #ff9f0a, #ffd60a, #30d158, #64d2ff);
-  opacity: 0.28;
+  pointer-events: none;
+  background: linear-gradient(45deg, var(--glow-from), var(--glow-to));
+  opacity: 0;
+  transition: opacity 0.5s ease;
   mask:
     linear-gradient(#000 0 0) content-box exclude,
     linear-gradient(#000 0 0);
 }
-.dark .menu-bubble {
-  background:
-    radial-gradient(120% 140% at 30% 0%, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0) 55%), rgb(255 255 255 / 0.05);
-  box-shadow:
-    inset 0 1px 1px rgb(255 255 255 / 0.25),
-    inset 0 -2px 6px rgb(0 162 255 / 0.18),
-    0 4px 12px -6px rgb(0 0 0 / 0.6);
+.tab-glow {
+  position: absolute;
+  inset: 8px 4px -2px;
+  border-radius: 999px;
+  pointer-events: none;
+  background: linear-gradient(45deg, var(--glow-from), var(--glow-to));
+  filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.5s ease;
 }
-.dark .menu-bubble::before {
-  opacity: 0.3;
+.tab-ring[data-on="true"] {
+  opacity: 1;
+}
+.tab-glow[data-on="true"] {
+  opacity: 0.35;
+}
+.dark .tab-glow[data-on="true"] {
+  opacity: 0.45;
+}
+
+/*
+ * Halo de la portada de Services (components/services/services-hero.tsx): un anillo con los colores del «hello»
+ * que gira muy despacio, desenfocado y tenue, como el de Elias pero sutil.
+ */
+.services-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -20;
+  width: min(820px, 140vw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 0deg,
+    #0a84ff,
+    #5e5ce6,
+    #bf5af2,
+    #ff375f,
+    #ff9f0a,
+    #ffd60a,
+    #30d158,
+    #64d2ff,
+    #0a84ff
+  );
+  mask: radial-gradient(closest-side, transparent 58%, #000 66%, #000 72%, transparent 82%);
+  filter: blur(32px);
+  opacity: 0.09;
+  animation: services-halo 40s linear infinite;
+}
+.dark .services-halo {
+  opacity: 0.13;
+}
+@keyframes services-halo {
+  to {
+    rotate: 1turn;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .services-halo {
+    animation: none;
+  }
 }

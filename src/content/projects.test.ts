@@ -2,20 +2,22 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { PROJECTS } from "@/content/projects";
+import { PROJECTS, isLive } from "@/content/projects";
 
 describe("projects", () => {
-  it("links every project to a live https site and to files that exist", () => {
-    for (const project of PROJECTS) {
-      expect(project.href).toMatch(/^https:\/\//);
-      for (const file of [project.video, project.poster]) {
-        if (file) expect(existsSync(join(process.cwd(), "public", file))).toBe(true);
-      }
-    }
+  it("has five projects with unique ids: LUMÉA live and four coming soon", () => {
+    expect(PROJECTS).toHaveLength(5);
+    expect(new Set(PROJECTS.map((project) => project.id)).size).toBe(PROJECTS.length);
+    expect(PROJECTS.filter(isLive).map((project) => project.title)).toEqual(["LUMÉA"]);
+    expect(PROJECTS.slice(1).every((project) => project.status === "soon")).toBe(true);
   });
 
-  it("lists LUMÉA and Picture Rail Gallery with unique ids", () => {
-    expect(PROJECTS.map((project) => project.title)).toEqual(["LUMÉA", "Picture Rail Gallery"]);
-    expect(new Set(PROJECTS.map((project) => project.id)).size).toBe(PROJECTS.length);
+  it("links every live project to an https site and to files that exist", () => {
+    for (const project of PROJECTS.filter(isLive)) {
+      expect(project.href).toMatch(/^https:\/\//);
+      for (const file of [project.video, project.poster]) {
+        expect(existsSync(join(process.cwd(), "public", file))).toBe(true);
+      }
+    }
   });
 });

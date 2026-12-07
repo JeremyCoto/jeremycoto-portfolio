@@ -1,7 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+} from "react";
 import { AnimatePresence, motion, useReducedMotion, type Variants } from "motion/react";
 
 import { cn } from "@/lib/utils";
@@ -10,12 +20,16 @@ import { cn } from "@/lib/utils";
  * Expandable Tabs, de starc007 (21st.dev, be-ui-expandable-tabs). Mismos resortes que el original.
  * Cambios: cada panel se monta una sola vez y solo mientras está abierto (el original los duplica
  * para medirlos), la cápsula toma el tamaño del panel activo y un elemento puede ser un enlace.
+ * Al pasar el ratón, cada botón se abre como en Gradient Menu (minhxthanh, 21st.dev): el icono se encoge,
+ * aparece el nombre y solo el borde y un brillo suave toman sus dos colores; el fondo sigue neutro.
  */
 
 interface BaseItem {
   id: string;
   label: string;
   icon: ReactNode;
+  /** Los dos colores del borde y del brillo al pasar el ratón (de → a, a 45°). */
+  glow: readonly [from: string, to: string];
 }
 
 interface LinkItem extends BaseItem {
@@ -64,6 +78,8 @@ const ACTIVE_RIGHT_PADDING = 16;
 const LABEL_GAP = 7;
 const PANEL_PADDING = 8;
 const PANEL_GAP = 4;
+/** Margen a cada lado del nombre cuando el botón se abre al pasar el ratón. */
+const HOVER_PADDING = 14;
 
 const CONTENT_VARIANTS: Variants = {
   enter: { y: -8, scale: 0.98, opacity: 0, filter: "blur(4px)" },
@@ -130,6 +146,7 @@ export function ExpandableTabs({ items, value, onValueChange, className }: Expan
   const triggerRefs = useRef(new Map<string, HTMLButtonElement>());
   const [panelSizes, measurePanel] = useSizes();
   const [labelSizes, measureLabel] = useSizes();
+  const [hoverId, setHoverId] = useState<string | null>(null);
 
   const active = items.find((item): item is PanelItem => item.id === value && "content" in item) ?? null;
   const activeId = active?.id ?? null;
@@ -159,11 +176,15 @@ export function ExpandableTabs({ items, value, onValueChange, className }: Expan
   const activeTabWidth = (id: string) =>
     ACTIVE_LEFT_PADDING + ICON_SIZE + LABEL_GAP + labelWidth(id) + ACTIVE_RIGHT_PADDING;
 
+  const hoverTabWidth = (id: string) => labelWidth(id) + HOVER_PADDING * 2;
+  const tabWidth = (id: string) =>
+    id === activeId ? activeTabWidth(id) : id === hoverId && labelWidth(id) ? hoverTabWidth(id) : TAB_WIDTH;
+
   const closedWidth = items.length * TAB_WIDTH + (items.length - 1) * BAR_GAP + BAR_PADDING * 2 + BORDER;
   const closedHeight = BAR_HEIGHT + BORDER;
   const panelSize = activeId ? panelSizes[activeId] : undefined;
-  const openBarWidth = activeId ? closedWidth - TAB_WIDTH + activeTabWidth(activeId) : closedWidth;
-  const width = panelSize ? Math.max(panelSize.width + PANEL_PADDING * 2 + BORDER, openBarWidth) : openBarWidth;
+  const barWidth = closedWidth + items.reduce((extra, item) => extra + tabWidth(item.id) - TAB_WIDTH, 0);
+  const width = panelSize ? Math.max(panelSize.width + PANEL_PADDING * 2 + BORDER, barWidth) : barWidth;
   const height = panelSize ? panelSize.height + PANEL_PADDING + PANEL_GAP + closedHeight : closedHeight;
 
   return (
@@ -185,40 +206,75 @@ export function ExpandableTabs({ items, value, onValueChange, className }: Expan
         >
           {items.map((item) => {
             const isActive = item.id === activeId;
+            const isHovered = item.id === hoverId && !isActive;
             const isHighlighted = isActive || ("href" in item && item.isCurrent);
             const tabClassName = cn(
               "relative flex size-full items-center overflow-hidden rounded-[18px] text-sm font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset",
-              isHighlighted ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+              isHighlighted || isHovered ? "text-foreground" : "text-muted-foreground hover:text-foreground",
               isActive && "bg-foreground/10",
             );
             const tabStyle = { paddingLeft: isActive ? ACTIVE_LEFT_PADDING : TAB_PADDING };
             const icon = (
-              <span className="grid shrink-0 place-items-center" style={{ width: ICON_SIZE, height: ICON_SIZE }}>
+              <span
+                className={cn(
+                  "grid shrink-0 place-items-center transition-[scale] duration-500",
+                  isHovered && !reduceMotion && "scale-0",
+                )}
+                style={{ width: ICON_SIZE, height: ICON_SIZE }}
+              >
                 {item.icon}
               </span>
             );
+            // nombre y borde de color de Gradient Menu: solo al pasar el ratón
+            const hoverDecor = (
+              <>
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "pointer-events-none absolute inset-0 grid place-items-center whitespace-nowrap transition-[scale,opacity] duration-500",
+                    isHovered ? "scale-100 opacity-100 delay-150" : "scale-0 opacity-0",
+                  )}
+                >
+                  {item.label}
+                </span>
+                <span aria-hidden="true" className="tab-ring" data-on={isHovered} />
+              </>
+            );
+            const hoverProps = {
+              onPointerEnter: (event: ReactPointerEvent) => {
+                if (event.pointerType === "mouse") setHoverId(item.id);
+              },
+              onPointerLeave: () => setHoverId((current) => (current === item.id ? null : current)),
+            };
+            const glowStyle = { "--glow-from": item.glow[0], "--glow-to": item.glow[1] } as CSSProperties;
 
             return (
               <motion.li
                 key={item.id}
                 initial={false}
                 layout={reduceMotion ? false : "position"}
-                animate={{ width: isActive ? activeTabWidth(item.id) : TAB_WIDTH }}
+                animate={{ width: tabWidth(item.id) }}
                 transition={reduceMotion ? INSTANT : TAB_CHANGE_SPRING}
-                className="shrink-0"
-                style={{ width: TAB_WIDTH, height: TAB_HEIGHT }}
+                className="relative shrink-0"
+                style={{ width: TAB_WIDTH, height: TAB_HEIGHT, ...glowStyle }}
+                {...hoverProps}
               >
+                <span aria-hidden="true" className="tab-glow" data-on={isHovered} />
                 {"href" in item ? (
                   <Link
                     href={item.href}
                     aria-label={item.label}
                     title={item.label}
                     aria-current={item.isCurrent ? "page" : undefined}
-                    onClick={() => onValueChange(null)}
+                    onClick={() => {
+                      setHoverId(null);
+                      onValueChange(null);
+                    }}
                     className={tabClassName}
                     style={tabStyle}
                   >
                     {icon}
+                    {hoverDecor}
                   </Link>
                 ) : (
                   <button
@@ -231,11 +287,15 @@ export function ExpandableTabs({ items, value, onValueChange, className }: Expan
                     title={isActive ? undefined : item.label}
                     aria-expanded={isActive}
                     aria-controls={isActive ? `${baseId}-${item.id}` : undefined}
-                    onClick={() => onValueChange(isActive ? null : item.id)}
+                    onClick={() => {
+                      setHoverId(null);
+                      onValueChange(isActive ? null : item.id);
+                    }}
                     className={tabClassName}
                     style={tabStyle}
                   >
                     {icon}
+                    {isActive ? null : hoverDecor}
                     <motion.span
                       aria-hidden="true"
                       initial={false}

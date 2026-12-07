@@ -18,7 +18,7 @@ const STOPS = loopingStops();
  * Saludo de Services: «hello» escrito a mano (Apple Hello Effect) con los colores de Apple fluyendo por el trazo,
  * como el saludo de macOS. Con movimiento reducido aparece completo y con el color quieto.
  */
-export function ServicesHello() {
+export function ServicesHello({ className = "-ml-1 h-16 w-auto sm:h-24" }: { className?: string }) {
   const still = useReducedMotion() ?? false;
 
   return (
@@ -47,7 +47,7 @@ export function ServicesHello() {
         aria-label="hello"
         speed={still ? 0 : HELLO_SPEED}
         stroke={`url(#${GRADIENT_ID})`}
-        className="-ml-1 h-16 w-auto sm:h-24"
+        className={className}
       />
     </>
   );

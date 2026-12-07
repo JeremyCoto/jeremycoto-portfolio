@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { EnvelopeIcon } from "@heroicons/react/24/solid";
 
 import { Portrait, SocialLinksEnter } from "@/app/about/portrait";
+import { HowIWork } from "@/components/about/how-i-work";
 import { ScrollRevealText } from "@/components/about/scroll-reveal-text";
 import { Container } from "@/components/container";
 import { PageEnter } from "@/components/page-enter";
@@ -43,6 +44,7 @@ export default function About() {
           </ul>
         </SocialLinksEnter>
       </div>
+      <HowIWork />
     </Container>
   );
 }

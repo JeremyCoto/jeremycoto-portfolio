@@ -37,4 +37,14 @@ describe("hero", () => {
       "AI-Powered Solutions",
     ]);
   });
+
+  it("rolls the five roles Jeremy chose under his name", () => {
+    expect(HERO.roles).toEqual([
+      "Software Developer",
+      "AI Designer",
+      "UI/UX Designer",
+      "AI Engineer",
+      "Frontend Developer",
+    ]);
+  });
 });

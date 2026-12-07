@@ -1,16 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { WrenchScrewdriverIcon } from "@heroicons/react/24/outline";
 
-import { PANEL_WIDTH_CLASS, PanelRow } from "@/components/floating-nav/panel-row";
+import { PanelRow } from "@/components/floating-nav/panel-row";
+import { CalendarWave, toDateKey } from "@/components/ui/calendar-wave";
 import { NOW } from "@/content/now";
 import { SERVICES_PATH } from "@/content/services";
-import { formatTimeDifference, getDayProgress, getUtcOffset } from "@/lib/local-time";
-import { cn } from "@/lib/utils";
+import { useClock } from "@/hooks/use-clock";
+import { useMediaQuery } from "@/hooks/use-media-query";
+import { formatTimeDifference, getUtcOffset } from "@/lib/local-time";
 
-const SECOND_MS = 1000;
-const DAY_LABELS = ["12 AM", "6 AM", "12 PM", "6 PM", "12 AM"];
+/** Celdas del calendario: las del original algo más compactas; más aún en teléfonos estrechos. */
+const CELL = 38;
+const CELL_NARROW = 32;
+const NARROW_QUERY = "(max-width: 379px)";
 
 const TIME_FORMAT = new Intl.DateTimeFormat("en-US", {
   timeZone: NOW.timeZone,
@@ -24,66 +27,46 @@ const DATE_FORMAT = new Intl.DateTimeFormat("en-US", {
   month: "long",
   day: "numeric",
 });
+const DAY_PARTS = new Intl.DateTimeFormat("en-US", {
+  timeZone: NOW.timeZone,
+  year: "numeric",
+  month: "numeric",
+  day: "numeric",
+});
 
-/** Hora actual, al compás de los segundos. El panel solo existe en el navegador: no hay desajuste de hidratación. */
-function useNow(): Date {
-  const [now, setNow] = useState(() => new Date());
-
-  useEffect(() => {
-    let timer: number;
-    function schedule() {
-      timer = window.setTimeout(
-        () => {
-          setNow(new Date());
-          schedule();
-        },
-        SECOND_MS - (Date.now() % SECOND_MS),
-      );
-    }
-    schedule();
-    return () => window.clearTimeout(timer);
-  }, []);
-
-  return now;
+/** Fecha de hoy en Costa Rica, "YYYY-MM-DD": el calendario marca el día de Jeremy, no el del visitante. */
+function costaRicaToday(now: number): string {
+  const parts = DAY_PARTS.formatToParts(now);
+  const read = (type: Intl.DateTimeFormatPartTypes) => Number(parts.find((part) => part.type === type)?.value);
+  return toDateKey(read("year"), read("month") - 1, read("day"));
 }
 
-/** El día completo en Costa Rica, de medianoche a medianoche, con la hora actual marcada. */
-function DayTrack({ progress }: { progress: number }) {
-  return (
-    <div aria-hidden="true" className="px-3">
-      <div className="relative h-3 rounded-full bg-linear-to-r from-indigo-950 via-sky-400 to-indigo-950 ring-1 ring-foreground/10 ring-inset">
-        {/* El marcador queda siempre dentro de la barra, también a medianoche. */}
-        <div className="absolute inset-y-0 right-2.5 left-2.5">
-          <span
-            className="absolute top-1/2 size-5 -translate-1/2 rounded-full border-4 border-white bg-accent shadow-md"
-            style={{ left: `${progress * 100}%` }}
-          />
-        </div>
-      </div>
-      <div className="mt-1.5 flex justify-between text-[0.6875rem] leading-4 text-muted-foreground tabular-nums">
-        {DAY_LABELS.map((label, index) => (
-          <span key={`${label}-${index}`}>{label}</span>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** Tarjeta "Now": hora en vivo, diferencia con el visitante y datos para trabajar en remoto. */
+/** Último botón de la barra: la hora de Costa Rica en vivo y un calendario que sigue el día real. */
 export function NowPanel({ onNavigate }: { onNavigate: () => void }) {
-  const now = useNow();
-  const difference = getUtcOffset(now, NOW.timeZone) - getUtcOffset(now);
+  const clock = useClock();
+  const isNarrow = useMediaQuery(NARROW_QUERY);
+  // el panel solo se abre en el navegador, donde el reloj siempre tiene hora
+  if (clock === null) return null;
+  const now = clock;
+  const difference = getUtcOffset(new Date(now), NOW.timeZone) - getUtcOffset(new Date(now));
   const parts = TIME_FORMAT.formatToParts(now);
   const read = (type: Intl.DateTimeFormatPartTypes) => parts.find((part) => part.type === type)?.value;
+  const today = costaRicaToday(now);
 
   return (
-    <div className={cn(PANEL_WIDTH_CLASS, "flex flex-col gap-3")}>
-      <div className="px-3 pt-2">
+    <div className="flex w-min flex-col gap-4 pt-1">
+      <div className="px-3">
         <p className="flex justify-between gap-3 text-xs text-muted-foreground">
-          <span>{NOW.location}</span>
+          <span className="inline-flex items-center gap-1.5">
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#30d158]" />
+            {NOW.location}
+          </span>
           <span>{formatTimeDifference(difference)}</span>
         </p>
-        <time dateTime={now.toISOString()} className="mt-1 flex items-baseline gap-1.5 text-foreground tabular-nums">
+        <time
+          dateTime={new Date(now).toISOString()}
+          className="mt-1 flex items-baseline gap-1.5 text-foreground tabular-nums"
+        >
           <span className="text-4xl font-semibold tracking-tight">
             {read("hour")}:{read("minute")}
           </span>
@@ -94,13 +77,22 @@ export function NowPanel({ onNavigate }: { onNavigate: () => void }) {
         <p className="text-sm text-muted-foreground">{DATE_FORMAT.format(now)}</p>
       </div>
 
-      <DayTrack progress={getDayProgress(now, NOW.timeZone)} />
+      <div className="mx-1 rounded-2xl bg-foreground/[0.03] px-2 pt-4 pb-3 ring-1 ring-foreground/5 ring-inset">
+        {/* al cambiar el día en Costa Rica, el calendario vuelve a empezar en el mes de hoy */}
+        <CalendarWave key={today} today={today} cell={isNarrow ? CELL_NARROW : CELL} className="mx-auto" />
+      </div>
 
-      <dl className="mx-3 divide-y divide-border border-y border-border text-sm">
-        {NOW.facts.map((fact) => (
-          <div key={fact.label} className="flex justify-between gap-3 py-2">
-            <dt className="text-muted-foreground">{fact.label}</dt>
-            <dd className="font-medium text-foreground">{fact.value}</dd>
+      {/* el punto va detrás de cada dato: si la línea se corta, nunca empieza con un punto */}
+      <dl className="mx-3 flex flex-wrap justify-center gap-x-1.5 gap-y-0.5 text-center text-xs">
+        {NOW.facts.map((fact, index) => (
+          <div key={fact.label} className="flex gap-1.5">
+            <dt className="sr-only">{fact.label}</dt>
+            <dd className="text-foreground/80">{fact.value}</dd>
+            {index < NOW.facts.length - 1 ? (
+              <span aria-hidden="true" className="text-muted-foreground">
+                ·
+              </span>
+            ) : null}
           </div>
         ))}
       </dl>

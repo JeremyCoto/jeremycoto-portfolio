@@ -49,9 +49,15 @@ export function ScrollRevealText({ paragraphs, className }: ScrollRevealTextProp
     };
   }, []);
 
+  // último valor escrito: por encima de 1 (texto ya revelado) o sin cambios no se vuelve a escribir,
+  // así el scroll no obliga a recalcular cada letra cuando nada cambia en pantalla
+  const written = useRef<string | null>(null);
   const apply = (progress: number) => {
-    const value = reduceMotion ? 1 : Math.max(progress, pageProgress(maxScroll.current));
-    ref.current?.style.setProperty("--reveal", value.toFixed(4));
+    const value = reduceMotion ? 1 : Math.min(1, Math.max(progress, pageProgress(maxScroll.current)));
+    const text = value.toFixed(4);
+    if (text === written.current) return;
+    written.current = text;
+    ref.current?.style.setProperty("--reveal", text);
   };
 
   useMotionValueEvent(scrollYProgress, "change", apply);

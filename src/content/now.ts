@@ -7,6 +7,6 @@ export const NOW = {
   facts: [
     { label: "Work", value: "Remote" },
     { label: "Languages", value: "English & Spanish" },
-    { label: WORK[0].company, value: `Since ${WORK[0].start}` },
+    { label: "Experience", value: `${WORK[0].company} since ${WORK[0].start}` },
   ],
 } as const;

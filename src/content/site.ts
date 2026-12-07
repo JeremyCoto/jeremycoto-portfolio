@@ -62,8 +62,8 @@ export interface NavItem {
 }
 
 /**
- * Navegación principal definitiva: exactamente cuatro secciones.
- * "Projects" llegará en una versión futura (cuando haya proyectos terminados).
+ * Navegación principal: exactamente cuatro secciones (más Home en el menú isla).
+ * Projects se abre desde la barra inferior, no desde este menú.
  */
 export const NAV_ITEMS: NavItem[] = [
   { href: "/about", label: "About" },
@@ -86,6 +86,8 @@ export const HERO = {
     "Scalable Architecture",
     "AI-Powered Solutions",
   ],
+  /** Frases que rotan junto al nombre, bajo la foto (elegidas por Jeremy). */
+  roles: ["Software Developer", "AI Designer", "UI/UX Designer", "AI Engineer", "Frontend Developer"],
 } as const;
 
 /** Experiencia profesional: solo la que figura en el sitio actual (sin empresas ni clientes). */

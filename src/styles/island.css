@@ -1,0 +1,454 @@
+/*
+ * Menú isla (components/header/island-navigation.tsx): el del portafolio de Elias Coto, con sus medidas,
+ * resortes y sombras. Es negra en los dos temas, como la Dynamic Island.
+ */
+.isl-wrap {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 22px);
+  left: 0;
+  right: 0;
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.isl {
+  --spr: cubic-bezier(0.32, 1.25, 0.5, 1);
+  --apple-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+  position: relative;
+  pointer-events: auto;
+  color: #f5f5f7;
+  letter-spacing: -0.01em;
+  animation: isl-drop 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both;
+}
+
+@keyframes isl-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.isl-body {
+  position: relative;
+  width: 236px;
+  height: 44px;
+  border-radius: 22px;
+  background: #000;
+  overflow: hidden;
+  box-shadow:
+    0 10px 30px -10px rgb(0 0 0 / 0.45),
+    0 2px 6px rgb(0 0 0 / 0.18);
+  transition:
+    width 0.62s var(--spr),
+    height 0.62s var(--spr),
+    border-radius 0.62s var(--spr),
+    box-shadow 0.4s ease;
+}
+.dark .isl-body {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.09),
+    0 12px 34px -8px rgb(0 0 0 / 0.8);
+}
+.isl-body::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.isl[data-open="true"] .isl-body {
+  border-radius: 30px;
+  box-shadow:
+    0 30px 70px -18px rgb(0 0 0 / 0.55),
+    0 4px 14px rgb(0 0 0 / 0.2);
+}
+.dark .isl[data-open="true"] .isl-body {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    0 30px 70px -18px rgb(0 0 0 / 0.9);
+}
+.isl-body.isl-pulse {
+  animation: isl-bump 0.55s var(--spr);
+}
+@keyframes isl-bump {
+  30% {
+    transform: scale(1.045, 0.96);
+  }
+}
+
+/* las dos capas, centradas en la isla: el contenido no se mueve mientras crece */
+.isl-mini,
+.isl-full {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.isl-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 8px;
+  white-space: nowrap;
+  transition:
+    opacity 0.22s ease,
+    filter 0.3s ease,
+    transform 0.5s var(--spr);
+}
+.isl-full {
+  width: min(548px, calc(100vw - 24px));
+  padding: 14px;
+  opacity: 0;
+  visibility: hidden;
+  filter: blur(6px);
+  transform: translateX(-50%) scale(0.94);
+  transform-origin: 50% 0;
+  transition:
+    opacity 0.25s ease,
+    filter 0.35s ease,
+    transform 0.55s var(--spr),
+    visibility 0s linear 0.35s;
+}
+.isl[data-open="true"] .isl-mini {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateX(-50%) scale(1.08);
+  pointer-events: none;
+}
+.isl[data-open="true"] .isl-full {
+  opacity: 1;
+  visibility: visible;
+  filter: none;
+  transform: translateX(-50%);
+  transition:
+    opacity 0.3s ease 0.08s,
+    filter 0.35s ease 0.06s,
+    transform 0.6s var(--spr),
+    visibility 0s;
+}
+
+/* recogida: foto con su anillo, sección y hora */
+.isl-av {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  border-radius: 50%;
+}
+.isl-photo {
+  display: block;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+.isl-ring {
+  position: absolute;
+  inset: -1px;
+  width: 34px;
+  height: 34px;
+  transform: rotate(-90deg);
+  pointer-events: none;
+}
+.isl-ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.isl-rt {
+  stroke: rgb(255 255 255 / 0.14);
+}
+.isl-rp {
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.12s linear;
+}
+.isl-cur {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  cursor: pointer;
+}
+.isl-cur::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin: -3px 2px 0 0;
+  border-right: 1.6px solid rgb(255 255 255 / 0.5);
+  border-bottom: 1.6px solid rgb(255 255 255 / 0.5);
+  transform: rotate(45deg);
+}
+.isl-pulse .isl-curt {
+  animation: isl-text 0.5s ease;
+}
+.isl[data-compact="true"] .isl-curt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.isl[data-compact="true"] .isl-cur {
+  gap: 0;
+  padding: 0 6px;
+}
+.isl[data-compact="false"] .isl-curt {
+  animation: isl-text 0.45s ease;
+}
+@keyframes isl-text {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+    transform: translateY(4px);
+  }
+}
+
+.isl-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  min-width: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgb(255 255 255 / 0.86);
+  white-space: nowrap;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 0.5px rgb(255 255 255 / 0.1);
+}
+.isl-live i {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #30d158;
+  animation: isl-live 2.4s ease-out infinite;
+}
+@keyframes isl-live {
+  0% {
+    box-shadow: 0 0 0 0 rgb(48 209 88 / 0.55);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 6px rgb(48 209 88 / 0);
+  }
+}
+
+/* abierta */
+.isl-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 2px 14px;
+}
+.isl-av-l {
+  width: 44px;
+  height: 44px;
+}
+.isl-av-l .isl-photo {
+  width: 44px;
+  height: 44px;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+.isl-id {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  margin-right: auto;
+}
+.isl-id b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.isl-id span {
+  overflow: hidden;
+  font-size: 12.5px;
+  color: rgb(255 255 255 / 0.56);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.isl-links {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  padding: 4px;
+  border-radius: 18px;
+  background: rgb(255 255 255 / 0.05);
+  box-shadow:
+    inset 0 0 0 0.5px rgb(255 255 255 / 0.07),
+    inset 0 1px 2px rgb(0 0 0 / 0.35);
+}
+.isl-lens {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  height: 38px;
+  border-radius: 14px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.1) 60%, rgb(255 255 255 / 0.14));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.34),
+    inset 0 -1px 0 rgb(255 255 255 / 0.08),
+    0 0 0 0.5px rgb(255 255 255 / 0.14),
+    0 6px 14px -6px rgb(0 0 0 / 0.7);
+  transition:
+    transform 0.55s var(--spr),
+    width 0.3s ease,
+    opacity 0.2s ease;
+}
+.isl-lens::before {
+  content: "";
+  position: absolute;
+  inset: 1px 10% auto;
+  height: 45%;
+  border-radius: 12px 12px 40% 40%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), transparent);
+}
+.isl-link {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  height: 38px;
+  border-radius: 14px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: rgb(255 255 255 / 0.66);
+  white-space: nowrap;
+  transition:
+    color 0.2s ease,
+    transform 0.16s ease;
+}
+.isl-link:hover,
+.isl-link[aria-current="page"] {
+  color: #fff;
+}
+.isl-link[aria-current="page"] {
+  font-weight: 600;
+}
+
+.isl-act {
+  display: flex;
+  gap: 8px;
+  padding-top: 12px;
+}
+.isl-btn {
+  position: relative;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #fff;
+  transition:
+    background 0.2s ease,
+    transform 0.16s ease;
+}
+.isl-btn svg {
+  position: relative;
+  width: 15px;
+  height: 15px;
+}
+.isl-btn > span {
+  position: relative;
+}
+.isl-pri {
+  background: linear-gradient(180deg, #3b9bff 0%, #0a7cf0 48%, #0066d6 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    inset 0 -1px 0 rgb(0 0 0 / 0.18),
+    0 0 0 0.5px rgb(0 0 0 / 0.3),
+    0 8px 20px -8px rgb(10 132 255 / 0.85);
+}
+.isl-pri::before {
+  content: "";
+  position: absolute;
+  inset: 1px 1px 50%;
+  border-radius: 999px 999px 40% 40% / 999px 999px 60% 60%;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.26), rgb(255 255 255 / 0));
+  pointer-events: none;
+}
+.isl-pri:hover {
+  background: linear-gradient(180deg, #4aa3ff 0%, #1584f5 48%, #006fe0 100%);
+}
+.isl-sec {
+  flex: 0 0 auto;
+  padding: 0 18px;
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.16), rgb(255 255 255 / 0.07));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.2),
+    0 0 0 0.5px rgb(255 255 255 / 0.1);
+}
+.isl-sec:hover {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.1));
+}
+.isl-btn:active,
+.isl-link:active {
+  transform: scale(0.96);
+}
+.isl a:focus-visible,
+.isl button:focus-visible {
+  outline: 2px solid #2997ff;
+  outline-offset: 2px;
+}
+
+/* teléfonos estrechos: la hora se guarda en la píldora para no tocar la foto ni el botón de tema */
+@media (max-width: 379px) {
+  .isl-live-mini {
+    display: none;
+  }
+  .isl-link {
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 459px) {
+  .isl-full .isl-live {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .isl,
+  .isl-body,
+  .isl-mini,
+  .isl-full,
+  .isl-lens,
+  .isl-curt,
+  .isl-live i {
+    animation: none !important;
+    transition: none !important;
+  }
+}

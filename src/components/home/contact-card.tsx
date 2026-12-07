@@ -6,6 +6,7 @@ import { CheckCircleIcon, EnvelopeIcon } from "@heroicons/react/24/outline";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Button } from "@/components/button";
+import { Widget } from "@/components/home/widget";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/dialog";
 import { Input } from "@/components/input";
 import { mailtoHref } from "@/content/site";
@@ -48,48 +49,50 @@ export function ContactCard() {
 
   return (
     <>
-      <form ref={formRef} onSubmit={handleSubmit} noValidate className="rounded-2xl border border-border p-6">
-        <Fieldset>
-          <Legend className="flex text-sm font-semibold text-foreground">
-            <EnvelopeIcon className="size-6 flex-none text-muted-foreground" />
-            <span className="ml-3">Start a project</span>
-          </Legend>
-          <Field className="mt-2">
-            <Label className="sr-only">Email address</Label>
-            <Description className="text-sm text-muted-foreground">
-              Have a website, automation or SaaS in mind? Leave your email and your mail app opens a ready-to-send
-              message to me.
-            </Description>
-            <div className="mt-6 flex items-center gap-4">
-              <Input
-                type="email"
-                name="email"
-                placeholder="Email address"
-                autoComplete="email"
-                required
-                aria-invalid={error ? true : undefined}
-                className="min-w-0 flex-auto"
-              />
-              <Button type="submit">Contact</Button>
-            </div>
-            <AnimatePresence initial={false}>
-              {error ? (
-                <motion.p
-                  key="error"
-                  role="alert"
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  transition={motionTransition(smoothSpring, reduceMotion)}
-                  className="overflow-hidden text-sm text-destructive"
-                >
-                  <span className="block pt-3">{error}</span>
-                </motion.p>
-              ) : null}
-            </AnimatePresence>
-          </Field>
-        </Fieldset>
-      </form>
+      <Widget>
+        <form ref={formRef} onSubmit={handleSubmit} noValidate>
+          <Fieldset>
+            <Legend className="flex text-sm font-semibold text-foreground">
+              <EnvelopeIcon className="size-6 flex-none text-muted-foreground" />
+              <span className="ml-3">Start a project</span>
+            </Legend>
+            <Field className="mt-2">
+              <Label className="sr-only">Email address</Label>
+              <Description className="text-sm text-muted-foreground">
+                Have a website, automation or SaaS in mind? Leave your email and your mail app opens a ready-to-send
+                message to me.
+              </Description>
+              <div className="mt-6 flex items-center gap-4">
+                <Input
+                  type="email"
+                  name="email"
+                  placeholder="Email address"
+                  autoComplete="email"
+                  required
+                  aria-invalid={error ? true : undefined}
+                  className="min-w-0 flex-auto"
+                />
+                <Button type="submit">Contact</Button>
+              </div>
+              <AnimatePresence initial={false}>
+                {error ? (
+                  <motion.p
+                    key="error"
+                    role="alert"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: "auto" }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={motionTransition(smoothSpring, reduceMotion)}
+                    className="overflow-hidden text-sm text-destructive"
+                  >
+                    <span className="block pt-3">{error}</span>
+                  </motion.p>
+                ) : null}
+              </AnimatePresence>
+            </Field>
+          </Fieldset>
+        </form>
+      </Widget>
 
       <Dialog open={dialogOpen} onClose={setDialogOpen}>
         <DialogContent>
