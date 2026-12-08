@@ -2,25 +2,32 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { EnvelopeIcon } from "@heroicons/react/24/outline";
 
 import { currentPageLabel, isNavActive } from "@/components/header/current-page";
-import { GitHubIcon } from "@/components/social-icons";
+import { GitHubIcon, InstagramIcon, LinkedInIcon, XIcon } from "@/components/social-icons";
 import { NOW } from "@/content/now";
-import { NAV_ITEMS, SITE, SOCIAL_LINKS, mailtoHref } from "@/content/site";
+import { NAV_ITEMS, SITE, SOCIAL_LINKS, mailtoHref, type SocialName } from "@/content/site";
 import { useClock } from "@/hooks/use-clock";
 import { useOptimisticPathname } from "@/hooks/use-optimistic-pathname";
 import avatarImage from "@/images/photos/avatar.jpg";
 
 /*
- * Menú isla (Dynamic Island) del portafolio de Elias Coto, estudiado con REA: la píldora negra con la foto,
- * la sección actual y la hora en vivo, que se abre en una tarjeta con las secciones y dos botones.
- * Mismos tiempos y curvas que el original; los estilos están en styles/island.css.
+ * Menú isla (Dynamic Island). Cerrado es la píldora del portafolio de Elias Coto, estudiada con REA: la foto con
+ * su anillo de lectura, la sección actual y la hora en vivo (aquí con la luz violeta). Abierto es propio:
+ * secciones en píldoras al estilo Gradient Menu (la actual con borde degradado y brillo) y las redes en botones
+ * redondos que entran como en Floating Action Button. Los estilos están en styles/island.css.
  */
 
 const LINKS = [{ href: "/", label: "Home" }, ...NAV_ITEMS];
-const GITHUB_HREF = SOCIAL_LINKS.find((social) => social.name === "github")?.href ?? "https://github.com/JeremyCoto";
+const SOCIAL_ICONS: Record<SocialName, typeof GitHubIcon> = {
+  instagram: InstagramIcon,
+  x: XIcon,
+  github: GitHubIcon,
+  linkedin: LinkedInIcon,
+};
+const SOCIALS = SOCIAL_LINKS.filter((social): social is typeof social & { href: string } => Boolean(social.href));
 
 /** Retrasos del original al pasar el ratón: abrir y cerrar. */
 const HOVER_OPEN_MS = 90;
@@ -103,7 +110,6 @@ export function IslandNavigation() {
   const miniRef = useRef<HTMLDivElement>(null);
   const fullRef = useRef<HTMLDivElement>(null);
   const linksRef = useRef<HTMLDivElement>(null);
-  const lensRef = useRef<HTMLElement>(null);
   const ringRef = useRef<SVGCircleElement>(null);
   const curRef = useRef<HTMLButtonElement>(null);
   const timers = useRef({ open: 0, close: 0 });
@@ -145,23 +151,6 @@ export function IslandNavigation() {
     if (!open) setCompact(next);
   });
 
-  /** La gota de cristal se desliza al enlace señalado y vuelve a la sección actual. */
-  function lensTo(link: HTMLElement | null, instant = false) {
-    const lens = lensRef.current;
-    if (!lens) return;
-    if (!link) {
-      lens.style.opacity = "0";
-      return;
-    }
-    if (instant) lens.style.transition = "none";
-    lens.style.width = `${link.offsetWidth}px`;
-    lens.style.transform = `translate3d(${link.offsetLeft}px,0,0)`;
-    lens.style.opacity = "1";
-    if (instant) {
-      void lens.offsetWidth;
-      lens.style.transition = "";
-    }
-  }
   const activeLink = () => linksRef.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null;
 
   // la isla toma el tamaño de su capa visible; el resorte del CSS hace el resto
@@ -179,10 +168,6 @@ export function IslandNavigation() {
     observer.observe(layer);
     return () => observer.disconnect();
   }, [open]);
-
-  useLayoutEffect(() => {
-    if (open) lensTo(activeLink(), true);
-  }, [open, pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -302,23 +287,15 @@ export function IslandNavigation() {
             </div>
             <LiveTime>{time.full}</LiveTime>
           </div>
-          <div
-            ref={linksRef}
-            className="isl-links"
-            onPointerOver={(event) => {
-              if (event.target instanceof Element) lensTo(event.target.closest<HTMLElement>(".isl-link"));
-            }}
-            onFocus={(event) => lensTo(event.target.closest<HTMLElement>(".isl-link"))}
-            onPointerLeave={() => lensTo(activeLink())}
-          >
-            <i ref={lensRef} className="isl-lens" aria-hidden="true" />
-            {LINKS.map((link) => {
+          <div ref={linksRef} className="isl-links">
+            {LINKS.map((link, index) => {
               const isCurrent = link.href === "/" ? pathname === "/" : isNavActive(pathname, link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
                   className="isl-link"
+                  style={{ "--i": index } as CSSProperties}
                   aria-current={isCurrent ? "page" : undefined}
                   onClick={() => {
                     selectPath(link.href);
@@ -331,21 +308,28 @@ export function IslandNavigation() {
             })}
           </div>
           <div className="isl-act">
-            <a className="isl-btn isl-pri" href={mailtoHref()} onClick={() => setOpen(false)}>
+            <a className="isl-cta" href={mailtoHref()} onClick={() => setOpen(false)}>
               <EnvelopeIcon aria-hidden="true" />
               <span>Start a project</span>
             </a>
-            <a
-              className="isl-btn isl-sec"
-              href={GITHUB_HREF}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => setOpen(false)}
-            >
-              <GitHubIcon aria-hidden="true" className="fill-current" />
-              <span>GitHub</span>
-              <span className="sr-only">(opens in a new tab)</span>
-            </a>
+            <ul role="list" className="isl-socials" aria-label="Social">
+              {SOCIALS.map((social, index) => {
+                const Icon = SOCIAL_ICONS[social.name];
+                return (
+                  <li key={social.name} style={{ "--i": index } as CSSProperties}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${social.network} (opens in a new tab)`}
+                      onClick={() => setOpen(false)}
+                    >
+                      <Icon aria-hidden="true" className="fill-current" />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       </div>

@@ -8,13 +8,12 @@ import { ChatGptIcon, CommandLineIcon, HouseIcon, InboxIcon } from "@/components
 import { NowPanel } from "@/components/floating-nav/now-panel";
 import { SocialPanel } from "@/components/floating-nav/social-panel";
 import { GitHubIcon } from "@/components/social-icons";
-import { ExpandableTabs, type ExpandableTabsItem } from "@/components/ui/be-ui-expandable-tabs";
+import { GradientMenu, type GradientMenuItem } from "@/components/ui/gradient-menu";
 import { PROJECTS_PATH } from "@/content/projects";
-import { cn } from "@/lib/utils";
 
 const HOME_PATH = "/";
 
-/** Borde y brillo de cada botón al pasar el ratón: los pares de Gradient Menu, con los colores de Apple. */
+/** Borde y brillo de cada botón al abrirse: los pares de Gradient Menu, llevados a los colores de Apple. */
 const GLOWS = {
   home: ["#0a84ff", "#64d2ff"],
   contact: ["#5e5ce6", "#bf5af2"],
@@ -36,7 +35,7 @@ export function FloatingNav() {
     setOpenItem(null);
   }
 
-  const items = useMemo<ExpandableTabsItem[]>(
+  const items = useMemo<GradientMenuItem[]>(
     () => [
       {
         id: "home",
@@ -85,16 +84,7 @@ export function FloatingNav() {
       data-lenis-prevent
       className="pointer-events-none fixed inset-x-0 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 flex justify-center"
     >
-      <ExpandableTabs
-        items={items}
-        value={openItem}
-        onValueChange={setOpenItem}
-        className={cn(
-          "pointer-events-auto max-h-[calc(100svh-2rem)] max-w-[calc(100vw-1rem)] shadow-lg shadow-foreground/5 backdrop-blur-xl transition-colors duration-300",
-          // Abierta es casi opaca: el panel se lee bien aunque el navegador no aplique el desenfoque.
-          openItem ? "bg-card/95" : "bg-card/80",
-        )}
-      />
+      <GradientMenu items={items} value={openItem} onValueChange={setOpenItem} className="pointer-events-auto" />
     </div>
   );
 }

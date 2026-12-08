@@ -16,13 +16,8 @@ import { useAvatarFlight } from "@/hooks/use-avatar-flight";
 import avatarImage from "@/images/photos/avatar.jpg";
 import { cn } from "@/lib/utils";
 
-/** Escala final del avatar grande (76 px → 36 px) y desplazamiento en rem. */
-const AVATAR_TO_SCALE = 36 / 76;
-const AVATAR_TO_X = 2 / 16;
 /** Píxeles de scroll hacia arriba antes de volver a mostrar la cabecera. */
 const UP_DELAY = 64;
-/** Parte del recorrido de la foto en la que el nombre termina de desvanecerse. */
-const NAME_FADE = 0.6;
 
 function clamp(value: number, a: number, b: number): number {
   return Math.min(Math.max(value, Math.min(a, b)), Math.max(a, b));
@@ -79,11 +74,7 @@ function Avatar({
 /** Nombre y frases que rotan junto a la foto del inicio, como en el portafolio de Elias (sin aro de color). */
 function HeroIdentity() {
   return (
-    <div
-      className="pointer-events-none absolute top-3 left-[6.125rem] flex h-19 flex-col justify-center"
-      // se desvanece mientras la foto sube a la cabecera
-      style={{ opacity: "var(--hero-id-opacity, 1)" }}
-    >
+    <div className="pointer-events-none absolute top-0 left-[6.125rem] flex h-19 flex-col justify-center">
       <p className="text-[1.3125rem] leading-tight font-medium tracking-[-0.02em] text-foreground">{SITE.name}</p>
       <p className="hero-role mt-0.5 text-[0.96875rem] text-muted-foreground" aria-label={HERO.roles.join(", ")}>
         <span className="hero-roll" aria-hidden="true">
@@ -97,7 +88,7 @@ function HeroIdentity() {
   );
 }
 
-function useHeaderScroll(isHomePage: boolean) {
+function useHeaderScroll() {
   const headerRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
   const isInitial = useRef(true);
@@ -130,31 +121,14 @@ function useHeaderScroll(isHomePage: boolean) {
       if (top === 0 && scrollY > 0 && scrollY >= downDelay) {
         root.setProperty("--header-inner-position", "fixed");
         root.removeProperty("--header-top");
-        root.removeProperty("--avatar-top");
       } else {
         root.removeProperty("--header-inner-position");
         root.setProperty("--header-top", "0px");
-        root.setProperty("--avatar-top", "0px");
       }
-    }
-
-    function updateAvatar() {
-      if (!isHomePage || downDelay === 0) return;
-      const distance = downDelay - window.scrollY;
-      const scale = clamp((distance * (1 - AVATAR_TO_SCALE)) / downDelay + AVATAR_TO_SCALE, 1, AVATAR_TO_SCALE);
-      const x = clamp((distance * (0 - AVATAR_TO_X)) / downDelay + AVATAR_TO_X, 0, AVATAR_TO_X);
-      root.setProperty("--avatar-image-transform", `translate3d(${x}rem, 0, 0) scale(${scale})`);
-
-      const borderScale = scale / AVATAR_TO_SCALE;
-      const borderX = (x - AVATAR_TO_X) * borderScale;
-      root.setProperty("--avatar-border-transform", `translate3d(${borderX}rem, 0, 0) scale(${borderScale})`);
-      root.setProperty("--avatar-border-opacity", scale === AVATAR_TO_SCALE ? "1" : "0");
-      root.setProperty("--hero-id-opacity", String(clamp(1 - window.scrollY / (downDelay * NAME_FADE), 0, 1)));
     }
 
     function update() {
       updateHeader();
-      updateAvatar();
       isInitial.current = false;
     }
 
@@ -165,14 +139,14 @@ function useHeaderScroll(isHomePage: boolean) {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, [isHomePage]);
+  }, []);
 
   return { headerRef, avatarRef };
 }
 
 export function Header() {
   const isHomePage = usePathname() === "/";
-  const { headerRef, avatarRef } = useHeaderScroll(isHomePage);
+  const { headerRef, avatarRef } = useHeaderScroll();
   const { previousPathname } = useContext(AppContext);
 
   return (
@@ -185,25 +159,16 @@ export function Header() {
         {isHomePage ? (
           <>
             <div ref={avatarRef} className="order-last mt-[calc(--spacing(16)-(--spacing(3)))]" />
-            <Container className="top-0 order-last -mb-3 pt-3" style={{ position: cssPosition("--header-position") }}>
-              <div
-                className="top-(--avatar-top,--spacing(3)) w-full"
-                style={{ position: cssPosition("--header-inner-position") }}
-              >
+            {/*
+             * La foto del inicio se queda en su sitio: al hacer scroll se va con la página, sin encogerse ni moverse.
+             * Va fuera del flujo de la cabecera (cuyo alto cambia con el scroll), a 116 px de su borde superior:
+             * justo donde empieza el espacio que reserva el divisor de arriba.
+             */}
+            <Container className="absolute inset-x-0 top-29 pt-3">
+              <div className="w-full">
                 {/* Al llegar desde otra página, la foto se desliza: la entrada es solo para la primera carga. */}
                 <PageEnter className={cn("relative", previousPathname && "animate-none!")}>
-                  <AvatarContainer
-                    className="absolute top-3 left-0 origin-left transition-opacity"
-                    style={{
-                      opacity: "var(--avatar-border-opacity, 0)",
-                      transform: "var(--avatar-border-transform)",
-                    }}
-                  />
-                  <Avatar
-                    large
-                    className="block size-19 origin-left"
-                    style={{ transform: "var(--avatar-image-transform)" }}
-                  />
+                  <Avatar large className="block size-19" />
                   <HeroIdentity />
                 </PageEnter>
               </div>

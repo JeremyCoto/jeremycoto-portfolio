@@ -58,7 +58,7 @@ export function NowPanel({ onNavigate }: { onNavigate: () => void }) {
       <div className="px-3">
         <p className="flex justify-between gap-3 text-xs text-muted-foreground">
           <span className="inline-flex items-center gap-1.5">
-            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#30d158]" />
+            <span aria-hidden="true" className="size-1.5 rounded-full bg-[#bf5af2]" />
             {NOW.location}
           </span>
           <span>{formatTimeDifference(difference)}</span>

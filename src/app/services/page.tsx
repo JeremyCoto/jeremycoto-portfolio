@@ -17,10 +17,8 @@ export const metadata: Metadata = {
 export default function Services() {
   return (
     <>
-      <div className="overflow-x-clip">
-        <ServicesHero title={HERO_TITLE} intro={SERVICES_INTRO} />
-      </div>
-      <Container className="mt-16 sm:mt-24">
+      <ServicesHero title={HERO_TITLE} intro={SERVICES_INTRO} />
+      <Container className="mt-20 sm:mt-28">
         <PageEnter index={1}>
           <div id="services-list" className="scroll-mt-28">
             <ServiceList services={SERVICES} />
