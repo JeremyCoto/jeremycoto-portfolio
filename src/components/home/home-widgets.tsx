@@ -93,13 +93,18 @@ export function HomeWidgets() {
           <ChevronRightIcon className="size-4 text-muted-foreground transition group-hover:translate-x-0.5 group-hover:text-accent" />
         </Link>
       </div>
+      {/* en el teléfono van primero los tres servicios y después Work y Start a project, juntos */}
       <div className="mt-10 grid grid-cols-1 gap-4 md:grid-cols-3">
         {first ? <ServiceWidget service={first} wide /> : null}
-        <WorkCard />
+        <div className="grid max-md:order-1">
+          <WorkCard />
+        </div>
         {rest.map((service) => (
           <ServiceWidget key={service.slug} service={service} />
         ))}
-        <ContactCard />
+        <div className="grid max-md:order-1">
+          <ContactCard />
+        </div>
       </div>
     </section>
   );

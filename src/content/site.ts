@@ -103,7 +103,11 @@ export const WORK: Role[] = [
   { company: "Independent", title: "AI Software Developer", initials: "JC", start: "2023", end: "Present" },
 ];
 
-export const ABOUT_HERO_TITLE = "Hey, I’m Jeremy. I build software with AI and modern web tech.";
+/** Título de About, partido en la frase clave (resaltada) y el resto. */
+export const ABOUT_HERO_TITLE = {
+  lead: "Hey, I’m Jeremy.",
+  rest: "I build software with AI and modern web tech.",
+} as const;
 
 /** Texto de "About" del sitio actual + experiencia + FAQ (idiomas), en párrafos. */
 export const ABOUT_PARAGRAPHS: string[] = [

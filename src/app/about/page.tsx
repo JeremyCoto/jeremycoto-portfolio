@@ -22,8 +22,10 @@ export default function About() {
           <Portrait />
         </div>
         <PageEnter className="md:order-first md:row-span-2">
-          <h1 className="text-4xl font-semibold tracking-tight text-pretty text-foreground sm:text-5xl">
-            {ABOUT_HERO_TITLE}
+          {/* como en Linear: la frase clave en blanco y el resto en gris */}
+          <h1 className="type-linear text-4xl text-pretty sm:text-5xl">
+            <span className="text-foreground">{ABOUT_HERO_TITLE.lead}</span>{" "}
+            <span className="text-muted-foreground">{ABOUT_HERO_TITLE.rest}</span>
           </h1>
           <ScrollRevealText paragraphs={ABOUT_PARAGRAPHS} className="mt-6 space-y-7 text-base text-muted-foreground" />
         </PageEnter>

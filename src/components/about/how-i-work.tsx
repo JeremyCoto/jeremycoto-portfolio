@@ -6,98 +6,103 @@ import { HairlineSettle } from "@/components/ui/hairline-settle";
 import { HairlineSlow } from "@/components/ui/hairline-slow";
 import { Stack } from "@/components/ui/stack";
 import { SERVICES, type ServiceSlug } from "@/content/services";
-import { cn } from "@/lib/utils";
 
-type Placement = "left" | "right" | "center";
+/*
+ * «How I work» con la esencia de Linear: títulos en su tipografía (Inter a 510, -0,022 em y tamaño óptico,
+ * verificada en linear.app), la frase clave en blanco y el resto en gris, y la figura suelta y grande
+ * entre el texto y su contexto. Los textos de cada práctica salen de Services.
+ */
 
 interface Practice {
-  eyebrow: string;
+  label: string;
+  /** Frase clave: va resaltada antes de la introducción del servicio. */
   title: string;
-  /** Texto de Services (introducción y primer párrafo del enfoque): nada inventado. */
   service: ServiceSlug;
   /** Figura de hairline que lo ilustra; responde al puntero. */
   figure: ComponentType<FigureProps>;
   /** Descripción accesible de la figura. */
-  label: string;
-  /** Dónde va la figura: a la izquierda, a la derecha o centrada sobre el texto. */
-  placement: Placement;
+  figureLabel: string;
+  /**
+   * Recorte del aire vacío del lienzo (márgenes negativos en % del ancho, medidos sobre el dibujo real):
+   * cada figura deja un espacio distinto arriba y abajo.
+   */
+  trim: string;
 }
 
 const PRACTICES: Practice[] = [
   {
-    eyebrow: "Design",
-    title: "Interfaces, layer by layer",
+    label: "Design",
+    title: "Interfaces, layer by layer.",
     service: "websites",
     figure: Stack,
-    label: "An app window taken apart into four layers: shell, grid, cards and glass.",
-    placement: "left",
+    figureLabel: "An app window taken apart into four layers: shell, grid, cards and glass.",
+    // el dibujo ocupa 54–89 % del alto: arriba queda el sitio donde se abren las capas
+    trim: "-mt-[22%] -mb-[4%]",
   },
   {
-    eyebrow: "Automation",
-    title: "Work that runs on its own",
+    label: "Automation",
+    title: "Work that runs on its own.",
     service: "automation-systems",
     figure: HairlineSlow,
-    label: "Crates riding a belt through a gate.",
-    placement: "right",
+    figureLabel: "Crates riding a belt through a gate.",
+    // dibujo en 33–84 % del alto
+    trim: "-mt-[16%] -mb-[7%]",
   },
   {
-    eyebrow: "Architecture",
-    title: "Built to grow",
+    label: "Architecture",
+    title: "Built to grow.",
     service: "scalability",
     figure: HairlineSettle,
-    label: "Crooked tiles that slide into a tree around a hub as the pointer nears.",
-    placement: "center",
+    figureLabel: "Crooked tiles that slide into a tree around a hub as the pointer nears.",
+    // dibujo en 23–79 % del alto
+    trim: "-mt-[12%] -mb-[10%]",
   },
 ];
 
-function describe(slug: ServiceSlug): [string, string] {
+/** Entrada corta de la sección: las tres prácticas, sin repetir el texto de arriba. */
+const LEAD = "Design, automation and architecture.";
+
+function describe(slug: ServiceSlug): [intro: string, context: string] {
   const service = SERVICES.find((item) => item.slug === slug);
   return [service?.intro ?? "", service?.approach[0] ?? ""];
 }
 
-function PracticeRow({ practice }: { practice: Practice }) {
-  const { eyebrow, title, service, figure, label, placement } = practice;
-  const [intro, approach] = describe(service);
-  const centered = placement === "center";
+function PracticeBlock({ practice, index }: { practice: Practice; index: number }) {
+  const { label, title, service, figure, figureLabel, trim } = practice;
+  const [intro, context] = describe(service);
 
   return (
     <Reveal>
-      <article
-        className={cn(
-          "grid items-center gap-y-8 md:gap-x-16",
-          centered ? "mx-auto max-w-2xl text-center" : "md:grid-cols-2",
-        )}
-      >
-        {/* la figura va suelta sobre el fondo, sin caja */}
-        <div className={cn("flex justify-center", placement === "right" && "md:order-last")}>
-          <CalmFigure
-            figure={figure}
-            className={cn("w-full", centered ? "max-w-[24rem]" : "max-w-[22rem]")}
-            intensity={0.6}
-            label={label}
-          />
+      <article>
+        <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
+          {String(index + 1).padStart(2, "0")} · {label}
+        </p>
+        <h3 className="type-linear mt-4 max-w-2xl text-xl text-pretty sm:text-[1.625rem] sm:leading-[1.3]">
+          <span className="text-foreground">{title}</span> <span className="text-muted-foreground">{intro}</span>
+        </h3>
+        {/* la figura va suelta y grande, sin caja, con un respiro fijo arriba y abajo del dibujo */}
+        {/* el contenedor mide lo mismo que la figura: así los % del recorte son % de la figura */}
+        <div className="mx-auto my-8 max-w-[32rem] sm:my-10">
+          <div className={trim}>
+            <CalmFigure figure={figure} className="w-full" intensity={0.6} label={figureLabel} />
+          </div>
         </div>
-        <div>
-          <p className="text-xs font-medium tracking-[0.06em] text-muted-foreground uppercase">{eyebrow}</p>
-          <h3 className="mt-2 text-2xl font-semibold tracking-tight text-foreground">{title}</h3>
-          <p className="mt-4 text-base text-pretty text-muted-foreground">{intro}</p>
-          <p className="mt-3 text-sm text-pretty text-muted-foreground">{approach}</p>
-        </div>
+        <p className="max-w-2xl text-base text-pretty text-muted-foreground">{context}</p>
       </article>
     </Reveal>
   );
 }
 
-/** About: cómo trabaja Jeremy, con figuras de línea que responden al puntero, alternadas y sin cajas. */
+/** About: cómo trabaja Jeremy, al estilo de Linear. */
 export function HowIWork() {
   return (
     <section aria-labelledby="how-i-work" className="mt-24 sm:mt-32">
-      <h2 id="how-i-work" className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-        How I work
+      <h2 id="how-i-work" className="type-linear max-w-3xl text-3xl text-pretty sm:text-[2.5rem] sm:leading-[1.15]">
+        <span className="text-foreground">How I work.</span> <span className="text-muted-foreground">{LEAD}</span>
       </h2>
-      <div className="mt-14 space-y-20 sm:mt-16 sm:space-y-28">
-        {PRACTICES.map((practice) => (
-          <PracticeRow key={practice.eyebrow} practice={practice} />
+      <div className="mt-14 space-y-20 sm:mt-16 sm:space-y-24">
+        {PRACTICES.map((practice, index) => (
+          <PracticeBlock key={practice.label} practice={practice} index={index} />
         ))}
       </div>
     </section>

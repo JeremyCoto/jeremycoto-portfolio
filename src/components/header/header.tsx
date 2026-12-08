@@ -168,6 +168,7 @@ export function Header() {
               <div className="w-full">
                 {/* Al llegar desde otra página, la foto se desliza: la entrada es solo para la primera carga. */}
                 <PageEnter className={cn("relative", previousPathname && "animate-none!")}>
+                  <span aria-hidden="true" className="hero-photo-ring size-19" />
                   <Avatar large className="block size-19" />
                   <HeroIdentity />
                 </PageEnter>

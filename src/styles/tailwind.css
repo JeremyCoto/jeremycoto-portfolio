@@ -110,6 +110,8 @@
 
   body {
     @apply bg-background text-foreground;
+    /* el eje óptico de Inter solo actúa en los títulos .type-linear: el resto del texto se ve como siempre */
+    font-optical-sizing: none;
   }
 }
 
@@ -490,5 +492,49 @@
   .gm-ring,
   .gm-glow {
     transition: none;
+  }
+}
+
+/*
+ * Tipografía de títulos de Linear, verificada en linear.app: Inter 4 a peso 510, -0,022 em y su tamaño óptico
+ * (el corte «display» en tamaños grandes). Solo para títulos y subtítulos (About).
+ */
+.type-linear {
+  font-weight: 510;
+  letter-spacing: -0.022em;
+  font-optical-sizing: auto;
+}
+
+/*
+ * Aro de la foto del inicio (components/header/header.tsx): dos líneas violetas finas que laten como el punto de
+ * la hora del menú.
+ */
+.hero-photo-ring {
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1.5px solid rgb(191 90 242 / 0.8);
+  pointer-events: none;
+  animation: hero-ring 2.4s ease-out infinite;
+}
+.hero-photo-ring::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  border-radius: 50%;
+  border: 1px solid rgb(191 90 242 / 0.3);
+}
+@keyframes hero-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgb(191 90 242 / 0.45);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 12px rgb(191 90 242 / 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo-ring {
+    animation: none;
   }
 }

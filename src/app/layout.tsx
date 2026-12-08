@@ -10,7 +10,8 @@ import { THEME_COLORS } from "@/lib/theme-color";
 
 import "@/styles/tailwind.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+// opsz: el corte «display» de Inter 4 que usa Linear en sus títulos; solo se activa con .type-linear (ver tailwind.css)
+const inter = Inter({ subsets: ["latin"], axes: ["opsz"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
