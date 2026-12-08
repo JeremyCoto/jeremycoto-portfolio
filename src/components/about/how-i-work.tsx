@@ -6,6 +6,7 @@ import { HairlineSettle } from "@/components/ui/hairline-settle";
 import { HairlineSlow } from "@/components/ui/hairline-slow";
 import { Stack } from "@/components/ui/stack";
 import { SERVICES, type ServiceSlug } from "@/content/services";
+import { cn } from "@/lib/utils";
 
 /*
  * «How I work» con la esencia de Linear: títulos en su tipografía (Inter a 510, -0,022 em y tamaño óptico,
@@ -27,7 +28,22 @@ interface Practice {
    * cada figura deja un espacio distinto arriba y abajo.
    */
   trim: string;
+  /** En escritorio: figura a la izquierda, a la derecha o centrada bajo el texto. */
+  placement: Placement;
 }
+
+type Placement = "left" | "right" | "center";
+
+/*
+ * Escritorio (desde 1024 px): con la figura a un lado, el texto (rótulo y frase) y su contexto se centran en vertical junto a ella;
+ * centrada, todo va en una columna. En el teléfono siempre es texto, figura y contexto.
+ */
+const LAYOUT: Record<Placement, string> = {
+  left: "lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:[grid-template-areas:'fig_top'_'fig_head'_'fig_ctx'_'fig_end']",
+  right:
+    "lg:grid lg:grid-cols-2 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-14 lg:[grid-template-areas:'top_fig'_'head_fig'_'ctx_fig'_'end_fig']",
+  center: "mx-auto max-w-2xl md:text-center",
+};
 
 const PRACTICES: Practice[] = [
   {
@@ -38,6 +54,7 @@ const PRACTICES: Practice[] = [
     figureLabel: "An app window taken apart into four layers: shell, grid, cards and glass.",
     // el dibujo ocupa 54–89 % del alto: arriba queda el sitio donde se abren las capas
     trim: "-mt-[22%] -mb-[4%]",
+    placement: "left",
   },
   {
     label: "Automation",
@@ -47,6 +64,7 @@ const PRACTICES: Practice[] = [
     figureLabel: "Crates riding a belt through a gate.",
     // dibujo en 33–84 % del alto
     trim: "-mt-[16%] -mb-[7%]",
+    placement: "right",
   },
   {
     label: "Architecture",
@@ -56,6 +74,7 @@ const PRACTICES: Practice[] = [
     figureLabel: "Crooked tiles that slide into a tree around a hub as the pointer nears.",
     // dibujo en 23–79 % del alto
     trim: "-mt-[12%] -mb-[10%]",
+    placement: "center",
   },
 ];
 
@@ -68,26 +87,45 @@ function describe(slug: ServiceSlug): [intro: string, context: string] {
 }
 
 function PracticeBlock({ practice, index }: { practice: Practice; index: number }) {
-  const { label, title, service, figure, figureLabel, trim } = practice;
+  const { label, title, service, figure, figureLabel, trim, placement } = practice;
+  const side = placement !== "center";
   const [intro, context] = describe(service);
 
   return (
-    <Reveal>
-      <article>
-        <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
-          {String(index + 1).padStart(2, "0")} · {label}
-        </p>
-        <h3 className="type-linear mt-4 max-w-2xl text-xl text-pretty sm:text-[1.625rem] sm:leading-[1.3]">
-          <span className="text-foreground">{title}</span> <span className="text-muted-foreground">{intro}</span>
-        </h3>
-        {/* la figura va suelta y grande, sin caja, con un respiro fijo arriba y abajo del dibujo */}
-        {/* el contenedor mide lo mismo que la figura: así los % del recorte son % de la figura */}
-        <div className="mx-auto my-8 max-w-[32rem] sm:my-10">
+    <Reveal blur={false}>
+      <article className={LAYOUT[placement]}>
+        <div className="lg:[grid-area:head]">
+          <p className="font-mono text-xs tracking-[0.12em] text-muted-foreground uppercase">
+            {String(index + 1).padStart(2, "0")} · {label}
+          </p>
+          <h3
+            className={cn(
+              "type-linear mt-4 text-xl text-pretty sm:text-[1.625rem] sm:leading-[1.3]",
+              side ? "max-w-2xl lg:text-2xl" : "mx-auto",
+            )}
+          >
+            <span className="text-foreground">{title}</span> <span className="text-muted-foreground">{intro}</span>
+          </h3>
+        </div>
+        {/* la figura va suelta y grande, sin caja; el contenedor mide lo mismo que la figura (recorte en %) */}
+        <div
+          className={cn(
+            "mx-auto my-8 w-full max-w-[32rem] sm:my-10 lg:[grid-area:fig]",
+            side && "lg:my-0 lg:self-center",
+          )}
+        >
           <div className={trim}>
             <CalmFigure figure={figure} className="w-full" intensity={0.6} label={figureLabel} />
           </div>
         </div>
-        <p className="max-w-2xl text-base text-pretty text-muted-foreground">{context}</p>
+        <p
+          className={cn(
+            "max-w-2xl text-base text-pretty text-muted-foreground lg:[grid-area:ctx]",
+            side ? "lg:mt-6" : "mx-auto",
+          )}
+        >
+          {context}
+        </p>
       </article>
     </Reveal>
   );

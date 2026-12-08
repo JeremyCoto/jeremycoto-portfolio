@@ -88,48 +88,60 @@ function HeroIdentity() {
   );
 }
 
-function useHeaderScroll() {
+/**
+ * Cabecera que se oculta al bajar y vuelve al subir. Sus variables CSS se escriben en el propio <header>
+ * (no en la raíz: allí obligaban a recalcular los estilos de toda la página en cada scroll) y solo cuando
+ * cambian. Se vuelve a medir al cambiar entre el inicio y el resto de páginas.
+ */
+function useHeaderScroll(isHomePage: boolean) {
+  const headerElementRef = useRef<HTMLElement>(null);
   const headerRef = useRef<HTMLDivElement>(null);
   const avatarRef = useRef<HTMLDivElement>(null);
-  const isInitial = useRef(true);
+  const offsetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const root = document.documentElement.style;
+    const element = headerElementRef.current;
+    if (!element) return;
+    const style = element.style;
+    const written = new Map<string, string | null>();
+    const set = (name: string, value: string | null) => {
+      if (written.get(name) === value) return;
+      written.set(name, value);
+      if (value === null) style.removeProperty(name);
+      else style.setProperty(name, value);
+    };
     const downDelay = avatarRef.current?.offsetTop ?? 0;
+    if (offsetRef.current) offsetRef.current.style.height = `${downDelay}px`;
+    let isInitial = true;
 
-    function updateHeader() {
+    function update() {
       const header = headerRef.current;
       if (!header) return;
       const { top, height } = header.getBoundingClientRect();
       const scrollY = clamp(window.scrollY, 0, document.body.scrollHeight - window.innerHeight);
 
-      if (isInitial.current) root.setProperty("--header-position", "sticky");
-      root.setProperty("--content-offset", `${downDelay}px`);
+      set("--header-position", "sticky");
 
-      if (isInitial.current || scrollY < downDelay) {
-        root.setProperty("--header-height", `${downDelay + height}px`);
-        root.setProperty("--header-mb", `${-downDelay}px`);
+      if (isInitial || scrollY < downDelay) {
+        set("--header-height", `${downDelay + height}px`);
+        set("--header-mb", `${-downDelay}px`);
       } else if (top + height < -UP_DELAY) {
         const offset = Math.max(height, scrollY - UP_DELAY);
-        root.setProperty("--header-height", `${offset}px`);
-        root.setProperty("--header-mb", `${height - offset}px`);
+        set("--header-height", `${offset}px`);
+        set("--header-mb", `${height - offset}px`);
       } else if (top === 0) {
-        root.setProperty("--header-height", `${scrollY + height}px`);
-        root.setProperty("--header-mb", `${-scrollY}px`);
+        set("--header-height", `${scrollY + height}px`);
+        set("--header-mb", `${-scrollY}px`);
       }
 
       if (top === 0 && scrollY > 0 && scrollY >= downDelay) {
-        root.setProperty("--header-inner-position", "fixed");
-        root.removeProperty("--header-top");
+        set("--header-inner-position", "fixed");
+        set("--header-top", null);
       } else {
-        root.removeProperty("--header-inner-position");
-        root.setProperty("--header-top", "0px");
+        set("--header-inner-position", null);
+        set("--header-top", "0px");
       }
-    }
-
-    function update() {
-      updateHeader();
-      isInitial.current = false;
+      isInitial = false;
     }
 
     update();
@@ -139,20 +151,21 @@ function useHeaderScroll() {
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
-  }, []);
+  }, [isHomePage]);
 
-  return { headerRef, avatarRef };
+  return { headerElementRef, headerRef, avatarRef, offsetRef };
 }
 
 export function Header() {
   const isHomePage = usePathname() === "/";
-  const { headerRef, avatarRef } = useHeaderScroll();
+  const { headerElementRef, headerRef, avatarRef, offsetRef } = useHeaderScroll(isHomePage);
   const { previousPathname } = useContext(AppContext);
 
   return (
     <>
       <AvatarRecorder isHomePage={isHomePage} />
       <header
+        ref={headerElementRef}
         className="pointer-events-none relative z-50 flex flex-none flex-col"
         style={{ height: "var(--header-height)", marginBottom: "var(--header-mb)" }}
       >
@@ -168,8 +181,11 @@ export function Header() {
               <div className="w-full">
                 {/* Al llegar desde otra página, la foto se desliza: la entrada es solo para la primera carga. */}
                 <PageEnter className={cn("relative", previousPathname && "animate-none!")}>
-                  <span aria-hidden="true" className="hero-photo-ring size-19" />
-                  <Avatar large className="block size-19" />
+                  {/* el aro se mide desde el mismo cuadro de 76 px que la foto: queda centrado alrededor de ella */}
+                  <div className="relative size-19">
+                    <span aria-hidden="true" className="hero-photo-ring" />
+                    <Avatar large className="block size-19" />
+                  </div>
                   <HeroIdentity />
                 </PageEnter>
               </div>
@@ -203,7 +219,7 @@ export function Header() {
       <div className="isl-wrap">
         <IslandNavigation />
       </div>
-      {isHomePage ? <div className="flex-none" style={{ height: "var(--content-offset)" }} /> : null}
+      {isHomePage ? <div ref={offsetRef} className="flex-none" /> : null}
     </>
   );
 }
